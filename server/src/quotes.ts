@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { z } from "zod";
 import { requireAdmin, requireUser } from "./auth.js";
 import { prisma } from "./db.js";
+import { notify, notifyAdmins } from "./notifications.js";
 
 // Parcours d'un devis (les paiements Pi des étapes 1 et 4 sont branchés à l'étape « paiements ») :
 //  1. AWAITING_FEE : demande créée, frais de devis à payer
@@ -40,6 +41,11 @@ const publicQuote = {
   createdAt: true,
   product: { select: { name: true, slug: true } },
 } as const;
+
+async function notifyQuoteOwner(quoteId: string, title: string, body: string) {
+  const q = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { userId: true } });
+  if (q) await notify(q.userId, title, body, "/mes-devis");
+}
 
 // ---------- Public ----------
 export const publicRouter = Router();
@@ -82,6 +88,7 @@ clientRouter.post(
       data: { ...data, userId: res.locals.userId, feePi: fee },
       select: publicQuote,
     });
+    await notifyAdmins("Nouvelle demande de devis", `${data.customerName} : ${data.furnitureType}`, "/admin/devis");
     res.status(201).json(quote);
   }),
 );
@@ -108,6 +115,7 @@ clientRouter.post(
       data: { status: "REFUSED" },
     });
     if (r.count === 0) return res.status(409).json({ error: "Ce devis ne peut plus être refusé." });
+    await notifyAdmins("Devis refusé", "Un client a refusé son devis.", "/admin/devis");
     res.json({ ok: true });
   }),
 );
@@ -148,6 +156,7 @@ adminRouter.post(
       data: { status: "QUOTE_SENT", quoteAmountPi: body.amountPi, quoteDetails: body.details, quoteSentAt: new Date() },
     });
     if (r.count === 0) return res.status(409).json({ error: "Cette demande n'attend pas de devis." });
+    await notifyQuoteOwner(req.params.id, "Votre devis est prêt", `Montant : ${body.amountPi} π. Ouvrez Mes devis pour payer ou refuser.`);
     res.json({ ok: true });
   }),
 );
@@ -162,6 +171,7 @@ adminRouter.post(
       data: { status: "SCHEDULED", scheduledFor: date },
     });
     if (r.count === 0) return res.status(409).json({ error: "Cette prestation ne peut pas être programmée." });
+    await notifyQuoteOwner(req.params.id, "Prestation programmée", `Prévue le ${date.toLocaleDateString("fr-FR")}.`);
     res.json({ ok: true });
   }),
 );
@@ -174,6 +184,7 @@ adminRouter.post(
       data: { status: "COMPLETED" },
     });
     if (r.count === 0) return res.status(409).json({ error: "Cette prestation n'est pas programmée." });
+    await notifyQuoteOwner(req.params.id, "Prestation terminée", "Merci de votre confiance.");
     res.json({ ok: true });
   }),
 );

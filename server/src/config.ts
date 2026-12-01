@@ -8,6 +8,8 @@ const schema = z.object({
   PI_API_KEY: z.string().min(1),
   CLIENT_ORIGIN: z.string().min(1),
   PI_VALIDATION_KEY: z.string().default(""),
+  // Accès développeur temporaire : vide = désactivé (valeur par défaut).
+  DEV_ACCESS_CODE: z.string().default(""),
 });
 
 const parsed = schema.safeParse(process.env);

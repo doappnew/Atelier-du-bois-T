@@ -65,6 +65,7 @@ model User {
   quoteRequests QuoteRequest[]
   addresses     Address[]
   adminUser     AdminUser?
+  notifications Notification[]
 
   @@map("users")
 }
@@ -245,4 +246,30 @@ model AppSetting {
   updatedAt DateTime @updatedAt
 
   @@map("app_settings")
+}
+
+// Photos envoyées par l'administrateur depuis sa galerie, servies par /api/media/:id
+model Media {
+  id          String   @id @default(uuid())
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  @@map("media")
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
 }

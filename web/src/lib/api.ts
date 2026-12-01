@@ -87,3 +87,29 @@ export const quoteStatusLabel: Record<QuoteStatus, string> = {
   COMPLETED: "Prestation terminée",
   CANCELLED: "Annulé",
 };
+
+export interface Me {
+  id: string;
+  username: string;
+  isAdmin: boolean;
+}
+export interface Notif {
+  id: string;
+  title: string;
+  body: string;
+  link: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+// Envoie une photo (déjà réduite) à l'administration. Renvoie son adresse.
+export async function uploadImage(token: string, blob: Blob): Promise<string> {
+  const res = await fetch(`${API_URL}/api/admin/media`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": blob.type || "image/jpeg" },
+    body: blob,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((body as { error?: string }).error ?? "Envoi de la photo impossible");
+  return (body as { url: string }).url;
+}

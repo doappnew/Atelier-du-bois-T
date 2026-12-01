@@ -2,6 +2,12 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Accueil from "./pages/Accueil";
 import Boutique from "./pages/Boutique";
+import Profil from "./pages/Profil";
+import AdminGuard from "./pages/admin/AdminGuard";
+import AdminHome from "./pages/admin/AdminHome";
+import AdminProduits from "./pages/admin/AdminProduits";
+import AdminDevis from "./pages/admin/AdminDevis";
+import AdminReglages from "./pages/admin/AdminReglages";
 import DevisNouveau from "./pages/DevisNouveau";
 import MesDevis from "./pages/MesDevis";
 import Panier from "./pages/Panier";
@@ -16,6 +22,13 @@ export default function App() {
         <Route path="/catalogue" element={<Navigate to="/boutique" replace />} />
         <Route path="/devis/nouveau" element={<DevisNouveau />} />
         <Route path="/mes-devis" element={<MesDevis />} />
+        <Route path="/profil" element={<Profil />} />
+        <Route path="/admin" element={<AdminGuard />}>
+          <Route index element={<AdminHome />} />
+          <Route path="produits" element={<AdminProduits />} />
+          <Route path="devis" element={<AdminDevis />} />
+          <Route path="reglages" element={<AdminReglages />} />
+        </Route>
         <Route path="/produit/:slug" element={<Produit />} />
         <Route path="/panier" element={<Panier />} />
         <Route path="*" element={<p className="p-6 text-brun-500">Page introuvable.</p>} />

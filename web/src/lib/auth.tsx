@@ -1,48 +1,71 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { loginWithPi } from "./pi";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { apiAuth, type Me } from "./api";
+import { API_URL, loginWithPi } from "./pi";
 
 interface AuthValue {
   token: string | null;
-  username: string | null;
+  me: Me | null;
   login: () => Promise<void>;
+  devLogin: (code: string) => Promise<void>;
   logout: () => void;
 }
 
 const KEY = "atelier-du-bois-session";
 const Ctx = createContext<AuthValue | null>(null);
 
-function load(): { token: string; username: string } | null {
+function loadToken(): string | null {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "null");
+    return localStorage.getItem(KEY);
   } catch {
     return null;
   }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState(load);
+  const [token, setToken] = useState<string | null>(loadToken);
+  const [me, setMe] = useState<Me | null>(null);
+
+  const save = (t: string | null) => {
+    setToken(t);
+    try {
+      if (t) localStorage.setItem(KEY, t);
+      else localStorage.removeItem(KEY);
+    } catch {
+      /* session gardée en mémoire seulement */
+    }
+  };
+
+  const logout = useCallback(() => {
+    save(null);
+    setMe(null);
+  }, []);
+
+  // Le profil (et le droit d'administration) vient toujours du serveur.
+  useEffect(() => {
+    if (!token) return;
+    apiAuth<Me>("/api/me", token)
+      .then(setMe)
+      .catch(() => logout());
+  }, [token, logout]);
 
   const value: AuthValue = {
-    token: session?.token ?? null,
-    username: session?.username ?? null,
+    token,
+    me,
     login: async () => {
       const r = await loginWithPi();
-      const s = { token: r.token, username: r.user.username };
-      setSession(s);
-      try {
-        localStorage.setItem(KEY, JSON.stringify(s));
-      } catch {
-        /* session gardée en mémoire seulement */
-      }
+      save(r.token);
     },
-    logout: () => {
-      setSession(null);
-      try {
-        localStorage.removeItem(KEY);
-      } catch {
-        /* rien à faire */
-      }
+    devLogin: async (code: string) => {
+      const res = await fetch(`${API_URL}/api/dev/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
+      if (!res.ok || !body.token) throw new Error(body.error ?? "Accès refusé");
+      save(body.token);
     },
+    logout,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

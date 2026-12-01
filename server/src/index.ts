@@ -10,6 +10,10 @@ import { config } from "./config.js";
 import { prisma } from "./db.js";
 import { PiApiError, verifyAccessToken } from "./pi.js";
 import * as quotes from "./quotes.js";
+import * as admin from "./admin.js";
+import { devRouter } from "./dev.js";
+import { notificationsRouter } from "./notifications.js";
+import { requireUser } from "./auth.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -125,9 +129,27 @@ app.get("/api/categories", async (_req, res, next) => {
   }
 });
 
+app.use("/api", admin.mediaPublicRouter);
+app.use("/api", devRouter);
+app.use("/api", notificationsRouter);
 app.use("/api", quotes.publicRouter);
 app.use("/api", quotes.clientRouter);
 app.use("/api/admin", quotes.adminRouter);
+app.use("/api/admin", admin.adminRouter);
+
+// Profil : le droit d'administration est lu en base, jamais déduit du compte Pi.
+app.get("/api/me", requireUser, async (_req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: res.locals.userId },
+      include: { adminUser: true },
+    });
+    if (!user) return res.status(401).json({ error: "Session invalide" });
+    res.json({ id: user.id, username: user.username, isAdmin: !!user.adminUser });
+  } catch (e) {
+    next(e);
+  }
+});
 
 app.get("/api/admin/ping", requireAdmin, (_req, res) => res.json({ admin: true }));
 

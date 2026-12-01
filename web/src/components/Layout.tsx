@@ -1,11 +1,13 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useCart } from "../lib/cart";
+import Bell from "./Bell";
 
 const tabs = [
   { to: "/", label: "Accueil", end: true },
   { to: "/boutique", label: "Boutique", end: false },
   { to: "/mes-devis", label: "Mes devis", end: false },
   { to: "/panier", label: "Panier", end: false },
+  { to: "/profil", label: "Profil", end: false },
 ];
 
 export default function Layout() {
@@ -17,12 +19,15 @@ export default function Layout() {
           <Link to="/" className="font-titre text-xl text-brun-700">
             Atelier du Bois
           </Link>
-          <Link to="/panier" className="relative rounded-full bg-beige-100 px-3 py-1 text-sm text-brun-700">
-            Panier
-            {count > 0 && (
-              <span className="ml-2 rounded-full bg-brun-700 px-2 py-0.5 text-xs text-creme">{count}</span>
-            )}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Bell />
+            <Link to="/panier" className="relative rounded-full bg-beige-100 px-3 py-1 text-sm text-brun-700">
+              Panier
+              {count > 0 && (
+                <span className="ml-2 rounded-full bg-brun-700 px-2 py-0.5 text-xs text-creme">{count}</span>
+              )}
+            </Link>
+          </div>
         </div>
       </header>
       <Outlet />
