@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
 import { api, availabilityLabel, type Category, type Product } from "../lib/api";
 
-export default function Catalogue() {
+export default function Boutique() {
   const [params, setParams] = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<Product[]>([]);
@@ -32,7 +32,7 @@ export default function Catalogue() {
   useEffect(() => {
     setLoading(true);
     setError("");
-    const q = new URLSearchParams({ sort, page: String(page), limit: "12" });
+    const q = new URLSearchParams({ sort, page: String(page), limit: "12", mode: "shop" });
     if (category) q.set("category", category);
     if (availability) q.set("availability", availability);
     const s = params.get("search");
@@ -51,7 +51,8 @@ export default function Catalogue() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 pt-4">
-      <h1 className="font-titre text-2xl">Nos créations</h1>
+      <h1 className="font-titre text-2xl">La boutique</h1>
+      <p className="mt-1 text-sm text-brun-500">Achetez directement, payez en Pi. Pour une réalisation sur mesure, passez par l'accueil et demandez un devis.</p>
 
       <form
         className="mt-3 flex gap-2"
@@ -96,7 +97,7 @@ export default function Catalogue() {
       {error && <p className="mt-6 text-sm text-red-700">{error}</p>}
       {loading && <p className="mt-6 text-sm text-brun-500">Chargement…</p>}
       {!loading && !error && items.length === 0 && (
-        <p className="mt-6 text-sm text-brun-500">Aucun meuble ne correspond à votre recherche.</p>
+        <p className="mt-6 text-sm text-brun-500">Aucun meuble n'est encore en vente directe. Les prix arrivent bientôt.</p>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

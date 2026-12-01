@@ -10,7 +10,7 @@ export default function Panier() {
       <main className="mx-auto max-w-3xl px-4 pt-6">
         <h1 className="font-titre text-2xl">Mon panier</h1>
         <p className="mt-3 text-brun-500">Votre panier est vide.</p>
-        <Link to="/catalogue" className="mt-4 inline-block rounded-lg bg-brun-700 px-5 py-3 text-creme">
+        <Link to="/boutique" className="mt-4 inline-block rounded-lg bg-brun-700 px-5 py-3 text-creme">
           Continuer les achats
         </Link>
       </main>
@@ -56,7 +56,7 @@ export default function Panier() {
         </p>
       </div>
 
-      <Link to="/catalogue" className="mt-4 block text-center text-sm text-brun-500">
+      <Link to="/boutique" className="mt-4 block text-center text-sm text-brun-500">
         Continuer les achats
       </Link>
       <button

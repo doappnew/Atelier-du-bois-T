@@ -32,8 +32,8 @@ export default function Produit() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 pt-4">
-      <Link to="/catalogue" className="text-sm text-brun-500">
-        ← Retour au catalogue
+      <Link to="/boutique" className="text-sm text-brun-500">
+        ← Retour à la boutique
       </Link>
       <div className="mt-3 aspect-[4/3] overflow-hidden rounded-xl bg-beige-100">
         {product.images[current] && (
@@ -104,7 +104,7 @@ export default function Produit() {
       )}
       {!hasPrice(product) && (
         <p className="mt-5 rounded-xl bg-beige-100 p-4 text-sm text-brun-700">
-          Ce meuble est vendu sur devis. La demande de devis sera disponible très bientôt.
+          Ce meuble n'est pas encore en vente directe. Pour une réalisation, demandez un devis depuis l'accueil.
         </p>
       )}
     </main>

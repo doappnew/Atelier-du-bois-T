@@ -3,7 +3,8 @@ import { useCart } from "../lib/cart";
 
 const tabs = [
   { to: "/", label: "Accueil", end: true },
-  { to: "/catalogue", label: "Catalogue", end: false },
+  { to: "/boutique", label: "Boutique", end: false },
+  { to: "/mes-devis", label: "Mes devis", end: false },
   { to: "/panier", label: "Panier", end: false },
 ];
 

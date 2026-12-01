@@ -42,3 +42,48 @@ export async function api<T>(path: string): Promise<T> {
 // Un produit sans prix s'affiche « Sur devis » : on n'invente jamais de prix.
 export const hasPrice = (p: Product) => p.pricePi !== null && p.availability !== "ON_QUOTE";
 export const priceLabel = (p: Product) => (hasPrice(p) ? `${Number(p.pricePi)} π` : "Sur devis");
+
+export async function apiAuth<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((body as { error?: string }).error ?? "Erreur");
+  return body as T;
+}
+
+export type QuoteStatus =
+  | "AWAITING_FEE"
+  | "SUBMITTED"
+  | "QUOTE_SENT"
+  | "REFUSED"
+  | "PAID"
+  | "SCHEDULED"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export interface Quote {
+  id: string;
+  customerName: string;
+  furnitureType: string;
+  description: string;
+  status: QuoteStatus;
+  feePi: string;
+  quoteAmountPi: string | null;
+  quoteDetails: string | null;
+  scheduledFor: string | null;
+  createdAt: string;
+  product: { name: string; slug: string } | null;
+}
+
+export const quoteStatusLabel: Record<QuoteStatus, string> = {
+  AWAITING_FEE: "Frais de devis à payer",
+  SUBMITTED: "Demande envoyée, en attente du devis",
+  QUOTE_SENT: "Devis reçu",
+  REFUSED: "Devis refusé",
+  PAID: "Devis accepté et payé, en attente de programmation",
+  SCHEDULED: "Prestation programmée",
+  COMPLETED: "Prestation terminée",
+  CANCELLED: "Annulé",
+};

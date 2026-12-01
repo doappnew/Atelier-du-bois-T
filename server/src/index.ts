@@ -9,6 +9,7 @@ import { requireAdmin, signSession } from "./auth.js";
 import { config } from "./config.js";
 import { prisma } from "./db.js";
 import { PiApiError, verifyAccessToken } from "./pi.js";
+import * as quotes from "./quotes.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -65,6 +66,8 @@ app.get("/api/products", async (req, res, next) => {
         availability: z.enum(["AVAILABLE", "OUT_OF_STOCK", "MADE_TO_ORDER", "ON_QUOTE"]).optional(),
         sort: z.enum(["recent", "price_asc", "price_desc"]).default("recent"),
         popular: z.enum(["1"]).optional(),
+        // shop = boutique (achat direct, prix défini) ; service = prestations sur devis
+        mode: z.enum(["shop", "service"]).optional(),
         limit: z.coerce.number().int().min(1).max(60).default(24),
         page: z.coerce.number().int().min(1).default(1),
       })
@@ -76,6 +79,8 @@ app.get("/api/products", async (req, res, next) => {
       ...(q.category ? { category: { slug: q.category } } : {}),
       ...(q.availability ? { availability: q.availability } : {}),
       ...(q.popular ? { popular: true } : {}),
+      ...(q.mode === "shop" ? { forShop: true, pricePi: { not: null } } : {}),
+      ...(q.mode === "service" ? { forService: true } : {}),
     };
     const orderBy =
       q.sort === "price_asc"
@@ -119,6 +124,10 @@ app.get("/api/categories", async (_req, res, next) => {
     next(e);
   }
 });
+
+app.use("/api", quotes.publicRouter);
+app.use("/api", quotes.clientRouter);
+app.use("/api/admin", quotes.adminRouter);
 
 app.get("/api/admin/ping", requireAdmin, (_req, res) => res.json({ admin: true }));
 
