@@ -51,3 +51,12 @@ La connexion n'existe que dans **Pi Browser** (le SDK Pi n'est pas disponible da
 - **Paiements** : remplacer les prix de test, régler `PI_MAX_PAYMENT`, vérifier le point d'annulation Pi (non documenté dans les pages consultées) et passer `VITE_PI_NETWORK` au Mainnet.
 - **Pages légales** : `/confidentialite` et `/conditions` sont des modèles à faire relire.
 - **Tests** : `npm test` lance les tests des routes de paiement (propriétaire, montant, idempotence, plafond de test).
+
+## Tests Testnet
+
+- **Test de paiement (U2A)** : facultatif, ouvert à tous les comptes, depuis Profil. Il utilise le paiement existant (commande d'essai de l'article le moins cher, en retrait). Plafond de montant : `PI_MAX_PAYMENT`.
+- **Test de réception (A2U)** : l'application envoie un petit montant de test à **5 pionniers maximum**, un seul envoi par compte. Il n'existe que si `TESTNET_PAYOUT=1` **et** `PI_WALLET_SEED` sont renseignés dans Render ; sinon la route répond « Indisponible ».
+  - `TESTNET_PAYOUT_AMOUNT` : montant envoyé (0,1 par défaut, jamais plus de 1).
+  - `PI_WALLET_SEED` : clé secrète du portefeuille de l'application (commence par `S`). **À saisir uniquement dans Render, jamais dans le code, le dépôt ou une conversation.**
+  - L'envoi n'est fait que si Pi indique le réseau « Pi Testnet » ; sinon le paiement est annulé.
+- **Clôture** : Administration → Tests Testnet → « Clôturer les tests » retire tous les boutons et messages pour tout le monde.

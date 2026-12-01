@@ -10,6 +10,7 @@ import AdminGuard from "./pages/admin/AdminGuard";
 import AdminHome from "./pages/admin/AdminHome";
 import AdminProduits from "./pages/admin/AdminProduits";
 import AdminCommandes from "./pages/admin/AdminCommandes";
+import AdminTests from "./pages/admin/AdminTests";
 import AdminDevis from "./pages/admin/AdminDevis";
 import AdminReglages from "./pages/admin/AdminReglages";
 import DevisNouveau from "./pages/DevisNouveau";
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="produits" element={<AdminProduits />} />
           <Route path="devis" element={<AdminDevis />} />
           <Route path="commandes" element={<AdminCommandes />} />
+          <Route path="tests" element={<AdminTests />} />
           <Route path="reglages" element={<AdminReglages />} />
         </Route>
         <Route path="/produit/:slug" element={<Produit />} />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import HeroSlides from "../components/HeroSlides";
+import TestnetBanner from "../components/TestnetBanner";
 import { api, priceLabel, type Product } from "../lib/api";
 
 const steps = [
@@ -31,6 +32,7 @@ export default function Accueil() {
 
   return (
     <main className="mx-auto max-w-5xl px-4">
+      <TestnetBanner />
       <section className="relative mt-3 h-44 overflow-hidden rounded-2xl bg-vert-700 text-ivoire">
         <HeroSlides urls={slides} />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/65 to-transparent px-4 pb-3 pt-10">

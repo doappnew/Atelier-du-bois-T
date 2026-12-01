@@ -2,11 +2,14 @@ import { NON_AFFILIATION } from "../components/Footer";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
+import { PaymentTestBlock, ReceptionTestBlock } from "../components/TestnetBlocks";
 import { useAuth } from "../lib/auth";
+import { useTestnetStatus } from "../lib/testnet";
 
 export default function Profil() {
   const { token, me, login, devLogin, logout } = useAuth();
   const [error, setError] = useState("");
+  const { status: testStatus, refresh: refreshTest } = useTestnetStatus(token);
   const [devEnabled, setDevEnabled] = useState(false);
   const [showDev, setShowDev] = useState(false);
   const [code, setCode] = useState("");
@@ -53,6 +56,8 @@ export default function Profil() {
           <Link to="/mes-commandes" className={`${btn} border border-pierre-300 bg-white`}>
             Mes commandes
           </Link>
+          <ReceptionTestBlock token={token} status={testStatus} refresh={refreshTest} />
+          <PaymentTestBlock token={token} username={me?.username ?? "pionnier"} status={testStatus} />
           <button onClick={logout} className={`${btn} border border-pierre-300`}>
             Se déconnecter
           </button>

@@ -3,7 +3,7 @@
 
 interface PiAuthResult {
   accessToken: string;
-  user: { uid: string; username?: string };
+  user: { uid: string; username?: string; walletAddress?: string };
 }
 export interface PiPaymentData {
   amount: number;
@@ -99,5 +99,18 @@ export async function requestPaymentsScope() {
     await window.Pi.authenticate(["username", "payments"], onIncomplete);
   } catch {
     throw new Error(PAYMENTS_DENIED_MESSAGE);
+  }
+}
+
+// Demande le droit « wallet_address » UNIQUEMENT au clic sur le bouton du test de réception.
+// La connexion normale ne demande que « username ».
+export async function requestWalletAddress() {
+  if (!window.Pi) throw new Error("Ouvrez l'application dans Pi Browser.");
+  initPi();
+  try {
+    const auth = await window.Pi.authenticate(["username", "payments", "wallet_address"], onIncomplete);
+    return auth.user.walletAddress ?? null;
+  } catch (err) {
+    throw new Error(piErrorMessage(err, "Impossible d'obtenir l'accès au portefeuille Pi."));
   }
 }
