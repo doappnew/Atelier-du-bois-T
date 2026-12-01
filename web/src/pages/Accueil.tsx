@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import HeroSlides from "../components/HeroSlides";
 import { api, priceLabel, type Product } from "../lib/api";
 
 const steps = [
@@ -12,18 +13,12 @@ const steps = [
 export default function Accueil() {
   const [services, setServices] = useState<Product[]>([]);
   const [fee, setFee] = useState<number | null>(null);
-  const [slide, setSlide] = useState(0);
 
   // Images du fond de la bannière : quelques produits, changées toutes les 2 secondes.
   const slides = useMemo(
-    () => services.filter((p) => p.images[0]).slice(0, 8).map((p) => p.images[0].url),
+    () => services.filter((p) => p.images[0]).slice(0, 12).map((p) => p.images[0].url),
     [services],
   );
-  useEffect(() => {
-    if (slides.length < 2) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % slides.length), 2000);
-    return () => clearInterval(t);
-  }, [slides.length]);
 
   useEffect(() => {
     api<{ items: Product[] }>("/api/products?mode=service&limit=60")
@@ -37,14 +32,7 @@ export default function Accueil() {
   return (
     <main className="mx-auto max-w-5xl px-4">
       <section className="relative mt-3 h-44 overflow-hidden rounded-2xl bg-vert-700 text-ivoire">
-        {slides.map((url, i) => (
-          <img
-            key={url}
-            src={url}
-            alt=""
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
-          />
-        ))}
+        <HeroSlides urls={slides} />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/65 to-transparent px-4 pb-3 pt-10">
           <h1 className="font-titre text-xl leading-tight drop-shadow">Le bois prend vie</h1>
           <div className="flex gap-2 text-xs">

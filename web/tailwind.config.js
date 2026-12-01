@@ -11,6 +11,18 @@ export default {
         or: "#b8893a",
         piVert: "#2f7d4f",
       },
+      keyframes: {
+        inLeft: { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(0)" } },
+        inRight: { from: { transform: "translateX(100%)" }, to: { transform: "translateX(0)" } },
+        outRight: { from: { transform: "translateX(0)" }, to: { transform: "translateX(100%)" } },
+        outLeft: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-100%)" } },
+      },
+      animation: {
+        inLeft: "inLeft 700ms ease-in-out both",
+        inRight: "inRight 700ms ease-in-out both",
+        outRight: "outRight 700ms ease-in-out both",
+        outLeft: "outLeft 700ms ease-in-out both",
+      },
       fontFamily: { titre: ["Georgia", "serif"] },
     },
   },
