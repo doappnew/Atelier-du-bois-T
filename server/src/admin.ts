@@ -41,7 +41,7 @@ adminRouter.post(
     const body = req.body as Buffer;
     const type = Buffer.isBuffer(body) ? sniffImage(body) : null;
     if (!type) return res.status(400).json({ error: "Image non valide (JPEG, PNG ou WebP, 3 Mo maximum)." });
-    const m = await prisma.media.create({ data: { contentType: type, size: body.length, data: body } });
+    const m = await prisma.media.create({ data: { contentType: type, size: body.length, data: new Uint8Array(body) } });
     res.status(201).json({ url: `/api/media/${m.id}` });
   }),
 );
