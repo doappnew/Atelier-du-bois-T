@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
@@ -15,19 +16,46 @@ export default function Layout() {
   const { count } = useCart();
   const { token, me, login } = useAuth();
   const navigate = useNavigate();
+  const [navVisible, setNavVisible] = useState(true);
+
+  // La barre du bas se cache quand on descend dans la page et revient quand on remonte.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 40 || y - last < -8) setNavVisible(true);
+      else if (y - last > 8) setNavVisible(false);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   return (
     <div className="min-h-screen pb-20">
-      <header className="sticky top-0 z-10 border-b border-pierre-300 bg-ivoire/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-titre text-xl text-vert-700">
-            <img src="/logo.png" alt="" className="h-10 w-10 rounded-full" />
-            Atelier du Bois
+      <header
+        className="sticky top-0 z-10 border-b-2 border-or bg-vert-900 text-ivoire shadow-md"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(100deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 11px), linear-gradient(135deg, #14302a 0%, #1f4a3c 60%, #14302a 100%)",
+        }}
+      >
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
+          <Link to="/" className="flex min-w-0 items-center gap-2">
+            <img src="/logo.png" alt="" className="h-11 w-11 shrink-0 rounded-full ring-2 ring-or" />
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate font-titre text-lg">
+                Atelier <em className="text-or">du</em> Bois
+              </span>
+              <span className="block truncate text-[10px] uppercase tracking-widest text-pierre-300">
+                Savoir-faire artisanal
+              </span>
+            </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Bell />
             <button
               onClick={() => (token ? navigate("/profil") : login().catch(() => navigate("/profil")))}
-              className="max-w-[9rem] truncate rounded-full bg-vert-700 px-3 py-1 text-sm text-ivoire"
+              className="max-w-[8rem] truncate rounded-full bg-or px-3 py-1.5 text-sm font-semibold text-vert-900"
             >
               {token ? `π ${me?.username ?? "…"}` : "Se connecter"}
             </button>
@@ -35,7 +63,9 @@ export default function Layout() {
         </div>
       </header>
       <Outlet />
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-pierre-300 bg-ivoire">
+      <nav
+        className={`fixed inset-x-0 bottom-0 z-10 border-t border-pierre-300 bg-ivoire transition-transform duration-300 ${navVisible ? "translate-y-0" : "translate-y-full"}`}
+      >
         <div className="mx-auto flex max-w-5xl">
           {tabs.map((t) => (
             <NavLink

@@ -23,12 +23,14 @@ export default function Splash() {
       clearTimeout(a);
       clearTimeout(b);
     };
-  }, [phase]);
+    // Exécuté une seule fois à l'ouverture : changer de phase ne doit pas annuler les minuteurs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (phase === "gone") return null;
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-ivoire px-6 text-center transition-opacity duration-700 ${phase === "fade" ? "opacity-0" : "opacity-100"}`}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-ivoire px-6 text-center transition-opacity duration-700 ${phase === "fade" ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       <img src="/logo-grand.png" alt="Atelier du Bois" className="h-56 w-56" />
       <h1 className="mt-4 font-titre text-3xl text-vert-700">Bienvenue</h1>

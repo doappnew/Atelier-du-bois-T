@@ -50,7 +50,7 @@ export default function Bell() {
           setOpen((o) => !o);
           load();
         }}
-        className="relative rounded-full bg-pierre-100 px-3 py-1 text-lg leading-none"
+        className="relative rounded-full bg-white/15 px-3 py-1.5 text-lg leading-none"
       >
         🔔
         {unread > 0 && (
