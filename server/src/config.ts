@@ -10,6 +10,10 @@ const schema = z.object({
   PI_VALIDATION_KEY: z.string().default(""),
   // Accès développeur temporaire : vide = désactivé (valeur par défaut).
   DEV_ACCESS_CODE: z.string().default(""),
+  // En-têtes de sécurité stricts (CSP) : actifs seulement si STRICT_HEADERS=1. Par défaut : désactivés.
+  STRICT_HEADERS: z.string().default(""),
+  // Plafond d'un paiement pendant la phase de test, en Pi.
+  PI_MAX_PAYMENT: z.coerce.number().positive().default(10),
 });
 
 const parsed = schema.safeParse(process.env);

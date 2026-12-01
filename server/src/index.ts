@@ -17,28 +17,32 @@ import { requireUser } from "./auth.js";
 
 const app = express();
 app.set("trust proxy", 1);
-// La politique de sécurité autorise le SDK Pi et l'affichage dans Pi Browser.
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      useDefaults: true,
-      directives: {
-        "script-src": ["'self'", "https://sdk.minepi.com"],
-        "img-src": ["'self'", "data:", "https:"],
-        "connect-src": ["'self'", "https://api.minepi.com"],
-        "frame-src": ["'self'", "https://*.minepi.com", "https://*.pinet.com"],
-        "frame-ancestors": ["'self'", "https://*.minepi.com", "https://*.pinet.com"],
+// En-têtes stricts (CSP) seulement si STRICT_HEADERS=1 : par défaut ils sont désactivés, car une CSP
+// trop stricte peut empêcher le SDK Pi de fonctionner dans Pi Browser (voir README, « Dépannage connexion Pi »).
+if (config.STRICT_HEADERS === "1") {
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          "script-src": ["'self'", "https://sdk.minepi.com"],
+          "img-src": ["'self'", "data:", "https:"],
+          "connect-src": ["'self'", "https://api.minepi.com"],
+          "frame-src": ["'self'", "https://*.minepi.com", "https://*.pinet.com"],
+          "frame-ancestors": ["'self'", "https://*.minepi.com", "https://*.pinet.com"],
+        },
       },
-    },
-    frameguard: false,
-  }),
-);
+      frameguard: false,
+    }),
+  );
+}
 app.use(cors({ origin: config.CLIENT_ORIGIN }));
 app.use(express.json({ limit: "100kb" }));
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 120 }));
 
 // Vérification de domaine Pi (Developer Portal)
 app.get("/validation-key.txt", (_req, res) => {
+  if (!config.PI_VALIDATION_KEY) return res.status(404).type("text/plain").send("Not found");
   res.type("text/plain").send(config.PI_VALIDATION_KEY);
 });
 

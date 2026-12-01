@@ -33,3 +33,14 @@ Le SDK Pi ne fonctionne que dans Pi Browser. Dans Chrome, le catalogue s'affiche
 Les tables de `0001_init` ont déjà été créées dans Supabase, avec RLS activée et sans politique : seul le serveur y accède.
 Avant le premier déploiement, une seule fois, il faudra marquer cette migration comme appliquée pour Prisma :
 `npx prisma migrate resolve --applied 0001_init` (avec `DATABASE_URL` défini).
+
+## Dépannage connexion Pi
+
+La connexion n'existe que dans **Pi Browser** (le SDK Pi n'est pas disponible dans Chrome).
+
+1. **Message d'erreur du SDK** : l'application affiche tel quel le message renvoyé par Pi. Notez-le, c'est l'indice principal.
+2. **Domaine non vérifié** : dans le Developer Portal, l'adresse de l'app doit être celle de Render et le fichier `/validation-key.txt` doit répondre avec la clé de Pi (variable `PI_VALIDATION_KEY`). Si la variable est vide, l'adresse répond 404.
+3. **En-têtes de sécurité** : ils sont désactivés par défaut. Si vous les activez avec `STRICT_HEADERS=1` et que la connexion échoue, remettez la variable à vide et redéployez.
+4. **Sandbox** : `VITE_PI_SANDBOX` ne doit valoir `true` que si vous testez avec le mode Sandbox ; sinon laissez vide.
+5. **Droit de paiement** : la connexion ne demande que `username`. Le droit `payments` est demandé juste avant de payer ; s'il est refusé, le message « Les paiements Pi ne sont pas activés pour votre compte ou ont été refusés. » s'affiche.
+6. **Serveur endormi** (offre gratuite Render) : la première requête peut prendre environ 50 secondes.
