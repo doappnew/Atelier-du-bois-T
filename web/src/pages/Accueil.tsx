@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, type Product } from "../lib/api";
+import { api, priceLabel, type Product } from "../lib/api";
 
 const steps = [
   "Choisissez une réalisation et envoyez votre demande de devis (frais de devis en Pi).",
@@ -68,22 +68,24 @@ export default function Accueil() {
         ) : (
           <div className="mt-3 space-y-4">
             {services.map((p) => (
-              <article key={p.id} className="overflow-hidden rounded-xl border border-beige-300 bg-white shadow-sm">
-                <div className="aspect-[16/10] bg-beige-100">
+              <article key={p.id} className="rounded-2xl border border-beige-300 bg-white p-3 shadow-sm">
+                <div className="aspect-[16/10] overflow-hidden rounded-xl bg-beige-100">
                   {p.images[0] && (
                     <img src={p.images[0].url} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
                   )}
                 </div>
-                <div className="flex items-center justify-between gap-3 p-3">
+                <h3 className="mt-3 font-titre text-lg font-semibold leading-snug">{p.name}</h3>
+                <p className="mt-1 line-clamp-2 text-sm text-brun-500">{p.description}</p>
+                <div className="mt-3 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-brun-500">{p.category.name}</p>
-                    <h3 className="text-sm font-medium">{p.name}</h3>
+                    <p className="text-[11px] font-medium uppercase tracking-wide text-brun-500">À partir de</p>
+                    <p className="font-titre text-xl font-semibold text-brun-700">{priceLabel(p)}</p>
                   </div>
                   <Link
                     to={`/devis/nouveau?produit=${p.slug}`}
-                    className="shrink-0 rounded-lg bg-brun-700 px-4 py-2 text-sm text-creme"
+                    className="rounded-xl bg-brun-700 px-6 py-3 text-sm font-semibold text-creme hover:bg-brun-900"
                   >
-                    Demander un devis
+                    Demander
                   </Link>
                 </div>
               </article>
