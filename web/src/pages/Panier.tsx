@@ -1,9 +1,51 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatPi, priceLabel } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
+import { payWithPi } from "../lib/pay";
+import { PI_NETWORK_LABEL } from "../lib/pi";
 
 export default function Panier() {
-  const { lines, setQuantity, remove, totalPi } = useCart();
+  const { lines, setQuantity, remove, totalPi, clear } = useCart();
+  const { token, login } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [paid, setPaid] = useState(false);
+
+  async function pay() {
+    setError("");
+    setBusy(true);
+    try {
+      let t = token;
+      if (!t) {
+        await login();
+        t = localStorage.getItem("atelier-du-bois-session");
+      }
+      if (!t) throw new Error("Connexion requise.");
+      await payWithPi(t, {
+        kind: "ORDER",
+        items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+      });
+      clear();
+      setPaid(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Le paiement a échoué.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (paid)
+    return (
+      <main className="mx-auto max-w-3xl px-4 pt-6">
+        <h1 className="font-titre text-2xl">Paiement confirmé</h1>
+        <p className="mt-3 text-vert-700">Merci ! Votre paiement Pi est bien reçu. Le menuisier prépare votre commande.</p>
+        <Link to="/boutique" className="mt-4 inline-block rounded-lg bg-vert-700 px-5 py-3 text-ivoire">
+          Retour à la boutique
+        </Link>
+      </main>
+    );
 
   if (lines.length === 0)
     return (
@@ -60,12 +102,14 @@ export default function Panier() {
         Continuer les achats
       </Link>
       <button
-        disabled
-        className="mt-3 w-full rounded-lg bg-piVert px-4 py-3 text-white opacity-50"
-        title="Disponible après l'étape paiement"
+        onClick={pay}
+        disabled={busy}
+        className="mt-3 w-full rounded-lg bg-piVert px-4 py-3 font-medium text-white disabled:opacity-60"
       >
-        Passer à la commande (bientôt)
+        {busy ? "Paiement en cours…" : `Payer en Pi (${formatPi(totalPi)} π)`}
       </button>
+      <p className="mt-2 text-center text-xs text-vert-500">{PI_NETWORK_LABEL}</p>
+      {error && <p className="mt-3 text-center text-sm text-red-700">{error}</p>}
     </main>
   );
 }

@@ -3,17 +3,25 @@ import { config } from "./config.js";
 const PI_API = "https://api.minepi.com/v2";
 
 export class PiApiError extends Error {
-  constructor(public status: number, public path: string, message: string) {
+  constructor(public status: number, public path: string, public code: string | null, message: string) {
     super(message);
   }
 }
 
-// Journalise le code HTTP et le chemin, jamais les clés ni les tokens.
+// Journalise uniquement le code HTTP et le code d'erreur Pi : jamais de clé, de jeton ni de corps complet.
 async function piFetch<T>(path: string, init: RequestInit): Promise<T> {
   const res = await fetch(`${PI_API}${path}`, init);
   if (!res.ok) {
-    console.error(`Pi API ${init.method ?? "GET"} ${path.replace(/\/[^/]*\/(approve|complete)/, "/:id/$1")} -> ${res.status}`);
-    throw new PiApiError(res.status, path, `Erreur API Pi ${res.status}`);
+    let code: string | null = null;
+    try {
+      const body = (await res.json()) as { error?: unknown; error_message?: unknown };
+      if (typeof body.error === "string") code = body.error.slice(0, 60);
+    } catch {
+      /* corps absent ou illisible */
+    }
+    const safePath = path.replace(/^\/payments\/[^/]+/, "/payments/:id");
+    console.error(`Pi API ${init.method ?? "GET"} ${safePath} -> ${res.status}${code ? ` ${code}` : ""}`);
+    throw new PiApiError(res.status, safePath, code, `Erreur API Pi ${res.status}`);
   }
   return (await res.json()) as T;
 }
@@ -65,4 +73,12 @@ export const completePayment = (id: string, txid: string) =>
     method: "POST",
     headers: keyHeaders(),
     body: JSON.stringify({ txid }),
+  });
+
+// ATTENTION : la documentation consultée ne décrit pas ce point d'accès. Chemin conforme à l'API Pi
+// publique (POST /payments/{id}/cancel) ; à confirmer sur le Developer Portal avant le passage en Mainnet.
+export const cancelPayment = (id: string) =>
+  piFetch<PiPayment>(`/payments/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+    headers: keyHeaders(),
   });

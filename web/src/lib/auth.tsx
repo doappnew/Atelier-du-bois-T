@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiAuth, type Me } from "./api";
 import { API_URL, loginWithPi } from "./pi";
+import { resolveIncomplete } from "./pay";
 
 interface AuthValue {
   token: string | null;
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: async () => {
       const r = await loginWithPi();
       save(r.token);
+      void resolveIncomplete(r.token);
     },
     devLogin: async (code: string) => {
       const res = await fetch(`${API_URL}/api/dev/login`, {

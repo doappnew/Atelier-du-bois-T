@@ -13,6 +13,7 @@ import * as quotes from "./quotes.js";
 import * as admin from "./admin.js";
 import { devRouter } from "./dev.js";
 import { notificationsRouter } from "./notifications.js";
+import { paymentsRouter } from "./payments.js";
 import { requireUser } from "./auth.js";
 
 const app = express();
@@ -143,6 +144,7 @@ app.get("/api/categories", async (_req, res, next) => {
 app.use("/api", admin.mediaPublicRouter);
 app.use("/api", devRouter);
 app.use("/api", notificationsRouter);
+app.use("/api", paymentsRouter);
 app.use("/api", quotes.publicRouter);
 app.use("/api", quotes.clientRouter);
 app.use("/api/admin", quotes.adminRouter);
@@ -173,7 +175,8 @@ app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(webDist, "index.
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof z.ZodError) return res.status(400).json({ error: "Données invalides" });
   if (err instanceof PiApiError) {
-    return res.status(err.status === 401 ? 401 : 502).json({ error: "Vérification Pi impossible" });
+    // Seule la vérification de connexion (/me) renvoie 401 au navigateur ; une clé API refusée reste une erreur serveur.
+    return res.status(err.path === "/me" && err.status === 401 ? 401 : 502).json({ error: "Vérification Pi impossible" });
   }
   console.error(err);
   res.status(500).json({ error: "Erreur serveur" });

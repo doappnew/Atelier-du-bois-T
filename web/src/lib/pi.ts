@@ -58,14 +58,16 @@ export function piErrorMessage(err: unknown, fallback: string) {
   return fallback;
 }
 
-type Incomplete = { identifier: string };
-let incompleteHandler: ((p: Incomplete) => void) | null = null;
-// Branché par le module de paiement ; appelé à la connexion et au moment de payer.
-export function setIncompleteHandler(fn: (p: Incomplete) => void) {
-  incompleteHandler = fn;
-}
-const onIncomplete = (p: Incomplete) => {
-  if (incompleteHandler) incompleteHandler(p);
+// Paiements interrompus détectés par Pi : on garde leur identifiant, puis lib/pay.ts les envoie
+// au serveur dès que la session existe (après la connexion, ou juste avant un nouveau paiement).
+const pendingIncomplete = new Set<string>();
+export const takePendingIncomplete = () => {
+  const ids = [...pendingIncomplete];
+  pendingIncomplete.clear();
+  return ids;
+};
+const onIncomplete = (p: { identifier: string }) => {
+  if (p?.identifier) pendingIncomplete.add(p.identifier);
 };
 
 // Connexion : uniquement le scope "username". Le scope "payments" est demandé juste avant un paiement.

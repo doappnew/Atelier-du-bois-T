@@ -66,6 +66,7 @@ model User {
   addresses     Address[]
   adminUser     AdminUser?
   notifications Notification[]
+  payments      Payment[]
 
   @@map("users")
 }
@@ -162,6 +163,7 @@ model Order {
   deliveryFee  Decimal      @default(0) @db.Decimal(18, 7)
   totalPi      Decimal      @db.Decimal(18, 7)
   paidAt       DateTime?
+  cartKey      String?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
@@ -195,16 +197,21 @@ model Payment {
   kind           PaymentKind   @default(ORDER)
   orderId        String?
   quoteRequestId String?
-  piPaymentId String        @unique
+  userId         String?
+  piPaymentId    String?       @unique
+  completedAt    DateTime?
   txid        String?       @unique
   amount      Decimal       @db.Decimal(18, 7)
   status      PaymentStatus @default(CREATED)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
+  user         User?         @relation(fields: [userId], references: [id])
   order        Order?        @relation(fields: [orderId], references: [id])
   quoteRequest QuoteRequest? @relation(fields: [quoteRequestId], references: [id])
+  logs         PiTransaction[]
 
+  @@index([userId])
   @@index([orderId])
   @@index([quoteRequestId])
   @@map("payments")
@@ -272,4 +279,21 @@ model Notification {
 
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+// Journal des appels à l'API Pi : code HTTP et code d'erreur Pi seulement.
+model PiTransaction {
+  id          String   @id @default(uuid())
+  paymentId   String?
+  piPaymentId String?
+  action      String
+  httpStatus  Int?
+  piErrorCode String?
+  createdAt   DateTime @default(now())
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([paymentId])
+  @@index([piPaymentId])
+  @@map("pi_transactions")
 }
