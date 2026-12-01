@@ -41,7 +41,9 @@ export async function api<T>(path: string): Promise<T> {
 
 // Un produit sans prix s'affiche « Sur devis » : on n'invente jamais de prix.
 export const hasPrice = (p: Product) => p.pricePi !== null && p.availability !== "ON_QUOTE";
-export const priceLabel = (p: Product) => (hasPrice(p) ? `${Number(p.pricePi)} π` : "Sur devis");
+// Montants affichés à la française : 0,5 π
+export const formatPi = (n: number | string) => Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 7 });
+export const priceLabel = (p: Product) => (hasPrice(p) ? `${formatPi(p.pricePi as string)} π` : "Sur devis");
 
 export async function apiAuth<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {

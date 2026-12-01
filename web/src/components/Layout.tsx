@@ -40,13 +40,13 @@ export default function Layout() {
         }}
       >
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
-          <Link to="/" className="flex min-w-0 items-center gap-2">
-            <img src="/logo.png" alt="" className="h-11 w-11 shrink-0 rounded-full ring-2 ring-or" />
+          <Link to="/" className="flex shrink-0 items-center gap-2">
+            <img src="/logo.png" alt="" className="h-10 w-10 shrink-0 rounded-full ring-2 ring-or" />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-titre text-lg">
+              <span className="block whitespace-nowrap font-titre text-base">
                 Atelier <em className="text-or">du</em> Bois
               </span>
-              <span className="block truncate text-[10px] uppercase tracking-widest text-pierre-300">
+              <span className="block whitespace-nowrap text-[9px] uppercase tracking-wider text-pierre-300">
                 Savoir-faire artisanal
               </span>
             </span>
@@ -55,7 +55,7 @@ export default function Layout() {
             <Bell />
             <button
               onClick={() => (token ? navigate("/profil") : login().catch(() => navigate("/profil")))}
-              className="max-w-[8rem] truncate rounded-full bg-or px-3 py-1.5 text-sm font-semibold text-vert-900"
+              className="max-w-[7rem] truncate rounded-full bg-or px-2.5 py-1.5 text-xs font-semibold text-vert-900"
             >
               {token ? `π ${me?.username ?? "…"}` : "Se connecter"}
             </button>

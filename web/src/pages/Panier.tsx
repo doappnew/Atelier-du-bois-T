@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { priceLabel } from "../lib/api";
+import { formatPi, priceLabel } from "../lib/api";
 import { useCart } from "../lib/cart";
 
 export default function Panier() {
@@ -48,7 +48,7 @@ export default function Panier() {
       <div className="mt-5 rounded-xl bg-pierre-100 p-4">
         <div className="flex justify-between font-titre text-lg">
           <span>Total</span>
-          <span>{totalPi} π</span>
+          <span>{formatPi(totalPi)} π</span>
         </div>
         <p className="mt-1 text-xs text-vert-500">
           Le montant définitif est recalculé par le serveur avant le paiement. Les frais de livraison seront ajoutés
