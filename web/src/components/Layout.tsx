@@ -16,7 +16,8 @@ export default function Layout() {
     <div className="min-h-screen pb-20">
       <header className="sticky top-0 z-10 border-b border-beige-300 bg-creme/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link to="/" className="font-titre text-xl text-brun-700">
+          <Link to="/" className="flex items-center gap-2 font-titre text-xl text-brun-700">
+            <img src="/logo.png" alt="" className="h-10 w-10 rounded-full" />
             Atelier du Bois
           </Link>
           <div className="flex items-center gap-2">
