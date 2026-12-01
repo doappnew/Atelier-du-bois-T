@@ -59,19 +59,62 @@ app.post("/api/auth/pi", async (req, res, next) => {
 app.get("/api/products", async (req, res, next) => {
   try {
     const q = z
-      .object({ search: z.string().optional(), category: z.string().optional() })
+      .object({
+        search: z.string().max(100).optional(),
+        category: z.string().max(100).optional(),
+        availability: z.enum(["AVAILABLE", "OUT_OF_STOCK", "MADE_TO_ORDER", "ON_QUOTE"]).optional(),
+        sort: z.enum(["recent", "price_asc", "price_desc"]).default("recent"),
+        popular: z.enum(["1"]).optional(),
+        limit: z.coerce.number().int().min(1).max(60).default(24),
+        page: z.coerce.number().int().min(1).default(1),
+      })
       .parse(req.query);
-    const products = await prisma.product.findMany({
-      where: {
-        published: true,
-        archived: false,
-        ...(q.search ? { name: { contains: q.search, mode: "insensitive" } } : {}),
-        ...(q.category ? { category: { slug: q.category } } : {}),
-      },
+    const where = {
+      published: true,
+      archived: false,
+      ...(q.search ? { name: { contains: q.search, mode: "insensitive" as const } } : {}),
+      ...(q.category ? { category: { slug: q.category } } : {}),
+      ...(q.availability ? { availability: q.availability } : {}),
+      ...(q.popular ? { popular: true } : {}),
+    };
+    const orderBy =
+      q.sort === "price_asc"
+        ? { pricePi: { sort: "asc" as const, nulls: "last" as const } }
+        : q.sort === "price_desc"
+          ? { pricePi: { sort: "desc" as const, nulls: "last" as const } }
+          : { createdAt: "desc" as const };
+    const [total, items] = await Promise.all([
+      prisma.product.count({ where }),
+      prisma.product.findMany({
+        where,
+        include: { images: { orderBy: { sortOrder: "asc" } }, category: true },
+        orderBy,
+        take: q.limit,
+        skip: (q.page - 1) * q.limit,
+      }),
+    ]);
+    res.json({ total, page: q.page, items });
+  } catch (e) {
+    next(e);
+  }
+});
+
+app.get("/api/products/:slug", async (req, res, next) => {
+  try {
+    const product = await prisma.product.findFirst({
+      where: { slug: req.params.slug, published: true, archived: false },
       include: { images: { orderBy: { sortOrder: "asc" } }, category: true },
-      orderBy: { createdAt: "desc" },
     });
-    res.json(products);
+    if (!product) return res.status(404).json({ error: "Produit introuvable" });
+    res.json(product);
+  } catch (e) {
+    next(e);
+  }
+});
+
+app.get("/api/categories", async (_req, res, next) => {
+  try {
+    res.json(await prisma.category.findMany({ orderBy: { sortOrder: "asc" } }));
   } catch (e) {
     next(e);
   }
