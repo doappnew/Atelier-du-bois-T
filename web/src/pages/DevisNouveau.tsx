@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { api, apiAuth, type Product, type Quote } from "../lib/api";
+import { api, apiAuth, formatPi, type Product, type Quote } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 export default function DevisNouveau() {
@@ -34,6 +34,10 @@ export default function DevisNouveau() {
         })
         .catch(() => {});
   }, [slug]);
+
+  // Frais = prix de la prestation choisie, sinon réglage général (le serveur recalcule de toute façon).
+  const productFee = product?.pricePi != null && Number(product.pricePi) > 0 ? Number(product.pricePi) : null;
+  const shownFee = productFee ?? fee;
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -81,8 +85,8 @@ export default function DevisNouveau() {
         </div>
       )}
       <p className="mt-3 rounded-xl bg-pierre-100 p-3 text-sm text-vert-700">
-        {fee
-          ? `Des frais de devis de ${fee} π sont à payer pour que le menuisier étudie votre demande.`
+        {shownFee
+          ? `Des frais de devis de ${formatPi(shownFee)} π sont à payer pour que le menuisier étudie votre demande.`
           : "Les frais de devis ne sont pas encore définis : la demande n'est pas encore possible."}
       </p>
 
@@ -120,7 +124,7 @@ export default function DevisNouveau() {
         </label>
         {error && <p className="text-red-700">{error}</p>}
         <button
-          disabled={busy || fee === null}
+          disabled={busy || shownFee === null}
           className="w-full rounded-lg bg-vert-700 px-4 py-3 text-ivoire disabled:opacity-50"
         >
           {token ? "Envoyer ma demande" : "Se connecter avec Pi pour continuer"}

@@ -49,7 +49,7 @@ export default function Accueil() {
       <section id="prestations" className="mt-8">
         <h2 className="font-titre text-xl">Nos prestations sur devis</h2>
         <p className="mt-1 text-sm text-vert-500">
-          Choisissez une réalisation et demandez un devis{fee ? ` (frais de devis : ${fee} π)` : ""}.
+          Choisissez une réalisation et demandez un devis{" (frais de devis selon la prestation)"}.
         </p>
         {services.length === 0 ? (
           <p className="mt-3 text-sm text-vert-500">Nos réalisations arrivent bientôt.</p>

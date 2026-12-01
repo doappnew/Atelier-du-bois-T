@@ -75,15 +75,18 @@ clientRouter.post(
   "/quotes",
   wrap(async (req, res) => {
     const data = createSchema.parse(req.body);
-    // Les frais viennent des réglages du prestataire, jamais du navigateur.
-    const fee = await getQuoteFee();
-    if (fee === null) return res.status(503).json({ error: "Les frais de devis ne sont pas encore définis." });
+    // Les frais viennent du serveur, jamais du navigateur : le prix de la prestation choisie (0,1 ou 0,5 π, etc.),
+    // sinon le réglage général pour une demande libre.
+    let fee: number | null = null;
     if (data.productId) {
       const p = await prisma.product.findFirst({
         where: { id: data.productId, published: true, archived: false, forService: true },
       });
       if (!p) return res.status(400).json({ error: "Prestation introuvable" });
+      fee = p.pricePi !== null && Number(p.pricePi) > 0 ? Number(p.pricePi) : null;
     }
+    if (fee === null) fee = await getQuoteFee();
+    if (fee === null) return res.status(503).json({ error: "Les frais de devis ne sont pas encore définis." });
     const quote = await prisma.quoteRequest.create({
       data: { ...data, userId: res.locals.userId, feePi: fee },
       select: publicQuote,
