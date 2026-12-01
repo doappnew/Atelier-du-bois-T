@@ -54,6 +54,13 @@ app.post("/api/auth/pi", async (req, res, next) => {
       update: { username: piUser.username },
       create: { piUid: piUser.uid, username: piUser.username },
     });
+    // Administrateurs : la liste vient de la base (réglage admin_pi_usernames). Le nom d'utilisateur
+    // vient de la réponse de Pi, jamais du navigateur.
+    const setting = await prisma.appSetting.findUnique({ where: { key: "admin_pi_usernames" } });
+    const admins = (setting?.value ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (admins.includes(piUser.username.toLowerCase())) {
+      await prisma.adminUser.upsert({ where: { userId: user.id }, update: {}, create: { userId: user.id } });
+    }
     res.json({ token: signSession(user.id), user: { id: user.id, username: user.username } });
   } catch (e) {
     next(e);
