@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
 import Bell from "./Bell";
+import Footer from "./Footer";
 
 const tabs = [
   { to: "/", label: "Accueil", end: true },
@@ -63,6 +64,7 @@ export default function Layout() {
         </div>
       </header>
       <Outlet />
+      <Footer />
       <nav
         className={`fixed inset-x-0 bottom-0 z-10 border-t border-pierre-300 bg-ivoire transition-transform duration-300 ${navVisible ? "translate-y-0" : "translate-y-full"}`}
       >

@@ -1,3 +1,4 @@
+import { NON_AFFILIATION } from "../components/Footer";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
@@ -26,11 +27,12 @@ export default function Profil() {
         <div className="mt-4 space-y-3">
           <p className="text-sm text-vert-500">Connectez-vous avec votre compte Pi, c'est la seule connexion.</p>
           <button
-            onClick={() => login().catch(() => setError("Connexion Pi impossible. Ouvrez l'application dans Pi Browser."))}
+            onClick={() => login().catch((e: unknown) => setError(e instanceof Error && e.message ? e.message : "Connexion Pi impossible. Ouvrez l'application dans Pi Browser."))}
             className={`${btn} bg-vert-700 text-ivoire`}
           >
             Se connecter avec Pi
           </button>
+          <p className="text-center text-xs text-vert-500">{NON_AFFILIATION}</p>
         </div>
       )}
 

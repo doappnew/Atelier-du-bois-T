@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Splash from "./components/Splash";
 import Accueil from "./pages/Accueil";
+import Conditions from "./pages/Conditions";
+import Confidentialite from "./pages/Confidentialite";
 import Boutique from "./pages/Boutique";
 import Profil from "./pages/Profil";
 import AdminGuard from "./pages/admin/AdminGuard";
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="reglages" element={<AdminReglages />} />
         </Route>
         <Route path="/produit/:slug" element={<Produit />} />
+        <Route path="/confidentialite" element={<Confidentialite />} />
+        <Route path="/conditions" element={<Conditions />} />
         <Route path="/panier" element={<Panier />} />
         <Route path="*" element={<p className="p-6 text-vert-500">Page introuvable.</p>} />
       </Route>
