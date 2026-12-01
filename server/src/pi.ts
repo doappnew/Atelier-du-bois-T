@@ -100,7 +100,7 @@ export async function createA2uPayment(p: { amount: number; memo: string; metada
   try {
     return await send(p);
   } catch (e) {
-    if (e instanceof PiApiError && e.status === 400) return send({ payment: p });
+    if (e instanceof PiApiError && (e.status === 400 || e.status === 404)) return send({ payment: p });
     throw e;
   }
 }
