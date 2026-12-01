@@ -43,7 +43,7 @@ export default function Bell() {
   }
 
   return (
-    <div className="relative">
+    <div>
       <button
         aria-label="Notifications"
         onClick={() => {
@@ -58,14 +58,21 @@ export default function Bell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 max-h-96 w-72 overflow-auto rounded-xl border border-pierre-300 bg-white shadow-lg">
-          <div className="flex items-center justify-between border-b border-pierre-300 px-3 py-2 text-sm">
+        <>
+          {/* Fond cliquable : ferme le panneau */}
+          <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setOpen(false)} />
+          {/* Panneau fixe, pleine largeur de l'écran : jamais coupé, quelle que soit la place de la cloche */}
+          <div className="fixed inset-x-3 top-16 z-40 mx-auto max-h-[75vh] max-w-md overflow-y-auto rounded-xl border border-pierre-300 bg-white text-vert-900 shadow-xl">
+          <div className="sticky top-0 flex items-center justify-between border-b border-pierre-300 bg-white px-3 py-2 text-sm">
             <span className="font-medium">Notifications</span>
-            {token && unread > 0 && (
-              <button onClick={readAll} className="text-vert-500 underline">
-                Tout marquer comme lu
-              </button>
-            )}
+            <span className="flex items-center gap-3">
+              {token && unread > 0 && (
+                <button onClick={readAll} className="text-vert-500 underline">
+                  Tout marquer comme lu
+                </button>
+              )}
+              <button onClick={() => setOpen(false)} aria-label="Fermer" className="px-1 text-lg leading-none">×</button>
+            </span>
           </div>
           {!token && (
             <p className="p-4 text-sm text-vert-500">Connectez-vous avec Pi (onglet Profil) pour recevoir vos notifications.</p>
@@ -82,7 +89,8 @@ export default function Bell() {
               <p className="mt-0.5 text-xs text-vert-500">{new Date(n.createdAt).toLocaleString("fr-FR")}</p>
             </button>
           ))}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
