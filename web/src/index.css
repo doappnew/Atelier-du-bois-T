@@ -3,5 +3,5 @@
 @tailwind utilities;
 
 body {
-  @apply bg-creme text-brun-900 antialiased;
+  @apply bg-ivoire text-vert-900 antialiased;
 }

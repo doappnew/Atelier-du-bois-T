@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
 import Bell from "./Bell";
 
@@ -12,27 +13,29 @@ const tabs = [
 
 export default function Layout() {
   const { count } = useCart();
+  const { token, me, login } = useAuth();
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen pb-20">
-      <header className="sticky top-0 z-10 border-b border-beige-300 bg-creme/95 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-pierre-300 bg-ivoire/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-titre text-xl text-brun-700">
+          <Link to="/" className="flex items-center gap-2 font-titre text-xl text-vert-700">
             <img src="/logo.png" alt="" className="h-10 w-10 rounded-full" />
             Atelier du Bois
           </Link>
           <div className="flex items-center gap-2">
             <Bell />
-            <Link to="/panier" className="relative rounded-full bg-beige-100 px-3 py-1 text-sm text-brun-700">
-              Panier
-              {count > 0 && (
-                <span className="ml-2 rounded-full bg-brun-700 px-2 py-0.5 text-xs text-creme">{count}</span>
-              )}
-            </Link>
+            <button
+              onClick={() => (token ? navigate("/profil") : login().catch(() => navigate("/profil")))}
+              className="max-w-[9rem] truncate rounded-full bg-vert-700 px-3 py-1 text-sm text-ivoire"
+            >
+              {token ? `π ${me?.username ?? "…"}` : "Se connecter"}
+            </button>
           </div>
         </div>
       </header>
       <Outlet />
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-beige-300 bg-creme">
+      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-pierre-300 bg-ivoire">
         <div className="mx-auto flex max-w-5xl">
           {tabs.map((t) => (
             <NavLink
@@ -40,10 +43,13 @@ export default function Layout() {
               to={t.to}
               end={t.end}
               className={({ isActive }) =>
-                `flex-1 py-3 text-center text-sm ${isActive ? "font-semibold text-brun-900" : "text-brun-500"}`
+                `flex-1 py-3 text-center text-sm ${isActive ? "font-semibold text-vert-900" : "text-vert-500"}`
               }
             >
               {t.label}
+              {t.to === "/panier" && count > 0 && (
+                <span className="ml-1 rounded-full bg-vert-700 px-1.5 text-xs text-ivoire">{count}</span>
+              )}
             </NavLink>
           ))}
         </div>

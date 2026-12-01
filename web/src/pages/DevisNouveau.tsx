@@ -66,21 +66,21 @@ export default function DevisNouveau() {
     }
   }
 
-  const field = "mt-1 w-full rounded-lg border border-beige-300 bg-white px-3 py-2 text-sm";
+  const field = "mt-1 w-full rounded-lg border border-pierre-300 bg-white px-3 py-2 text-sm";
 
   return (
     <main className="mx-auto max-w-xl px-4 pt-4">
-      <Link to="/" className="text-sm text-brun-500">
+      <Link to="/" className="text-sm text-vert-500">
         ← Retour à l'accueil
       </Link>
       <h1 className="mt-2 font-titre text-2xl">Demander un devis</h1>
       {product && (
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-beige-300 bg-white p-3">
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-pierre-300 bg-white p-3">
           {product.images[0] && <img src={product.images[0].url} alt="" className="h-16 w-16 rounded-lg object-cover" />}
           <p className="text-sm font-medium">{product.name}</p>
         </div>
       )}
-      <p className="mt-3 rounded-xl bg-beige-100 p-3 text-sm text-brun-700">
+      <p className="mt-3 rounded-xl bg-pierre-100 p-3 text-sm text-vert-700">
         {fee
           ? `Des frais de devis de ${fee} π sont à payer pour que le menuisier étudie votre demande.`
           : "Les frais de devis ne sont pas encore définis : la demande n'est pas encore possible."}
@@ -121,7 +121,7 @@ export default function DevisNouveau() {
         {error && <p className="text-red-700">{error}</p>}
         <button
           disabled={busy || fee === null}
-          className="w-full rounded-lg bg-brun-700 px-4 py-3 text-creme disabled:opacity-50"
+          className="w-full rounded-lg bg-vert-700 px-4 py-3 text-ivoire disabled:opacity-50"
         >
           {token ? "Envoyer ma demande" : "Se connecter avec Pi pour continuer"}
         </button>

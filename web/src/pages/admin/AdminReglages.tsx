@@ -46,7 +46,7 @@ export default function AdminReglages() {
     }
   }
 
-  const field = "rounded-lg border border-beige-300 bg-white px-3 py-2 text-sm";
+  const field = "rounded-lg border border-pierre-300 bg-white px-3 py-2 text-sm";
   return (
     <div className="pb-6 text-sm">
       <h1 className="font-titre text-2xl">Réglages</h1>
@@ -54,24 +54,24 @@ export default function AdminReglages() {
         <label className="block">Frais de devis (en π)
           <div className="mt-1 flex gap-2">
             <input type="number" step="any" min="0" required value={fee} onChange={(e) => setFee(e.target.value)} className={`${field} flex-1`} />
-            <button className="rounded-lg bg-brun-700 px-4 text-creme">Enregistrer</button>
+            <button className="rounded-lg bg-vert-700 px-4 text-ivoire">Enregistrer</button>
           </div>
         </label>
       </form>
-      {msg && <p className="mt-2 text-brun-700">{msg}</p>}
+      {msg && <p className="mt-2 text-vert-700">{msg}</p>}
 
       <h2 className="mt-6 font-titre text-xl">Catégories</h2>
       <ul className="mt-2 space-y-1">
         {cats.map((c) => (
-          <li key={c.id} className="flex items-center justify-between rounded-lg border border-beige-300 bg-white px-3 py-2">
-            <span>{c.name} <span className="text-xs text-brun-500">({c._count?.products ?? 0})</span></span>
-            <button onClick={() => delCat(c.id)} className="text-brun-500 underline">Supprimer</button>
+          <li key={c.id} className="flex items-center justify-between rounded-lg border border-pierre-300 bg-white px-3 py-2">
+            <span>{c.name} <span className="text-xs text-vert-500">({c._count?.products ?? 0})</span></span>
+            <button onClick={() => delCat(c.id)} className="text-vert-500 underline">Supprimer</button>
           </li>
         ))}
       </ul>
       <form onSubmit={addCat} className="mt-3 flex gap-2">
         <input value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Nouvelle catégorie" className={`${field} flex-1`} />
-        <button className="rounded-lg border border-brun-500 px-4">Ajouter</button>
+        <button className="rounded-lg border border-vert-500 px-4">Ajouter</button>
       </form>
     </div>
   );

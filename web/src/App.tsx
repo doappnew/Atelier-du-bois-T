@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
+import Splash from "./components/Splash";
 import Accueil from "./pages/Accueil";
 import Boutique from "./pages/Boutique";
 import Profil from "./pages/Profil";
@@ -15,6 +16,8 @@ import Produit from "./pages/Produit";
 
 export default function App() {
   return (
+    <>
+    <Splash />
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Accueil />} />
@@ -31,8 +34,9 @@ export default function App() {
         </Route>
         <Route path="/produit/:slug" element={<Produit />} />
         <Route path="/panier" element={<Panier />} />
-        <Route path="*" element={<p className="p-6 text-brun-500">Page introuvable.</p>} />
+        <Route path="*" element={<p className="p-6 text-vert-500">Page introuvable.</p>} />
       </Route>
     </Routes>
+    </>
   );
 }

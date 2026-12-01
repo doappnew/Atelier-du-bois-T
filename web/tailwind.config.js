@@ -4,9 +4,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        brun: { 900: "#2b1d14", 700: "#4a3222", 500: "#7a5638" },
-        beige: { 100: "#f6efe4", 300: "#e6d6bd" },
-        creme: "#fbf8f3",
+        // Vert profond et tons pierre : ils font ressortir la couleur chaude du bois.
+        vert: { 900: "#14302a", 700: "#1f4a3c", 500: "#5d6b64" },
+        pierre: { 100: "#eceee8", 300: "#d8dcd3" },
+        ivoire: "#f7f6f2",
+        or: "#b8893a",
         piVert: "#2f7d4f",
       },
       fontFamily: { titre: ["Georgia", "serif"] },

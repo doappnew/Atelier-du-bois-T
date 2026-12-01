@@ -19,9 +19,9 @@ export default function AdminHome() {
       <h1 className="font-titre text-2xl">Administration</h1>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {tiles.map(([label, n]) => (
-          <div key={label} className="rounded-xl border border-beige-300 bg-white p-4">
-            <p className="font-titre text-3xl text-brun-700">{n ?? "…"}</p>
-            <p className="text-sm text-brun-500">{label}</p>
+          <div key={label} className="rounded-xl border border-pierre-300 bg-white p-4">
+            <p className="font-titre text-3xl text-vert-700">{n ?? "…"}</p>
+            <p className="text-sm text-vert-500">{label}</p>
           </div>
         ))}
       </div>

@@ -50,7 +50,7 @@ export default function Bell() {
           setOpen((o) => !o);
           load();
         }}
-        className="relative rounded-full bg-beige-100 px-3 py-1 text-lg leading-none"
+        className="relative rounded-full bg-pierre-100 px-3 py-1 text-lg leading-none"
       >
         🔔
         {unread > 0 && (
@@ -58,28 +58,28 @@ export default function Bell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 max-h-96 w-72 overflow-auto rounded-xl border border-beige-300 bg-white shadow-lg">
-          <div className="flex items-center justify-between border-b border-beige-300 px-3 py-2 text-sm">
+        <div className="absolute right-0 z-20 mt-2 max-h-96 w-72 overflow-auto rounded-xl border border-pierre-300 bg-white shadow-lg">
+          <div className="flex items-center justify-between border-b border-pierre-300 px-3 py-2 text-sm">
             <span className="font-medium">Notifications</span>
             {token && unread > 0 && (
-              <button onClick={readAll} className="text-brun-500 underline">
+              <button onClick={readAll} className="text-vert-500 underline">
                 Tout marquer comme lu
               </button>
             )}
           </div>
           {!token && (
-            <p className="p-4 text-sm text-brun-500">Connectez-vous avec Pi (onglet Profil) pour recevoir vos notifications.</p>
+            <p className="p-4 text-sm text-vert-500">Connectez-vous avec Pi (onglet Profil) pour recevoir vos notifications.</p>
           )}
-          {token && items.length === 0 && <p className="p-4 text-sm text-brun-500">Aucune notification.</p>}
+          {token && items.length === 0 && <p className="p-4 text-sm text-vert-500">Aucune notification.</p>}
           {items.map((n) => (
             <button
               key={n.id}
               onClick={() => openNotif(n)}
-              className={`block w-full border-b border-beige-100 px-3 py-2 text-left text-sm ${n.readAt ? "" : "bg-beige-100"}`}
+              className={`block w-full border-b border-pierre-100 px-3 py-2 text-left text-sm ${n.readAt ? "" : "bg-pierre-100"}`}
             >
               <p className="font-medium">{n.title}</p>
-              <p className="text-brun-500">{n.body}</p>
-              <p className="mt-0.5 text-xs text-brun-500">{new Date(n.createdAt).toLocaleString("fr-FR")}</p>
+              <p className="text-vert-500">{n.body}</p>
+              <p className="mt-0.5 text-xs text-vert-500">{new Date(n.createdAt).toLocaleString("fr-FR")}</p>
             </button>
           ))}
         </div>

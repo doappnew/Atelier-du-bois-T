@@ -42,7 +42,7 @@ export default function ImagePicker({ onUploaded }: { onUploaded: (url: string) 
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className="rounded-lg border border-brun-500 px-4 py-2 text-sm disabled:opacity-50"
+        className="rounded-lg border border-vert-500 px-4 py-2 text-sm disabled:opacity-50"
       >
         {busy ? "Envoi…" : "+ Ajouter des photos (galerie)"}
       </button>

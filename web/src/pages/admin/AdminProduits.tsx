@@ -112,7 +112,7 @@ export default function AdminProduits() {
     load();
   }
 
-  const field = "mt-1 w-full rounded-lg border border-beige-300 bg-white px-3 py-2 text-sm";
+  const field = "mt-1 w-full rounded-lg border border-pierre-300 bg-white px-3 py-2 text-sm";
   const upd = (k: keyof Form) => (e: { target: { value: string } }) => setForm((f) => (f ? { ...f, [k]: e.target.value } : f));
   const chk = (k: "published" | "popular" | "forShop" | "forService", label: string) =>
     form && (
@@ -165,7 +165,7 @@ export default function AdminProduits() {
             ))}
           </div>
           <div className="mt-2"><ImagePicker onUploaded={(url) => setForm((f) => (f ? { ...f, images: [...f.images, url] } : f))} /></div>
-          <p className="mt-1 text-xs text-brun-500">La première photo est l'image principale.</p>
+          <p className="mt-1 text-xs text-vert-500">La première photo est l'image principale.</p>
         </div>
 
         <div className="space-y-1">
@@ -177,8 +177,8 @@ export default function AdminProduits() {
 
         {error && <p className="text-red-700">{error}</p>}
         <div className="flex gap-2">
-          <button className="flex-1 rounded-lg bg-brun-700 px-4 py-3 text-creme">Enregistrer</button>
-          <button type="button" onClick={() => setForm(null)} className="rounded-lg border border-beige-300 px-4 py-3">Annuler</button>
+          <button className="flex-1 rounded-lg bg-vert-700 px-4 py-3 text-ivoire">Enregistrer</button>
+          <button type="button" onClick={() => setForm(null)} className="rounded-lg border border-pierre-300 px-4 py-3">Annuler</button>
         </div>
       </form>
     );
@@ -187,24 +187,24 @@ export default function AdminProduits() {
     <div className="pb-6">
       <div className="flex items-center justify-between">
         <h1 className="font-titre text-2xl">Produits</h1>
-        <button onClick={() => setForm(empty(categories[0]?.id ?? ""))} className="rounded-lg bg-brun-700 px-4 py-2 text-sm text-creme">
+        <button onClick={() => setForm(empty(categories[0]?.id ?? ""))} className="rounded-lg bg-vert-700 px-4 py-2 text-sm text-ivoire">
           + Nouveau
         </button>
       </div>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
       <ul className="mt-3 space-y-2">
         {visible.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 rounded-xl border border-beige-300 bg-white p-2 text-sm">
+          <li key={p.id} className="flex items-center gap-3 rounded-xl border border-pierre-300 bg-white p-2 text-sm">
             <img src={p.images[0]?.url} alt="" className="h-14 w-14 rounded-lg object-cover" />
             <div className="flex-1">
               <p className="font-medium">{p.name}</p>
-              <p className="text-xs text-brun-500">
+              <p className="text-xs text-vert-500">
                 {p.category.name} · {p.pricePi ? `${Number(p.pricePi)} π` : "sans prix"} ·{" "}
                 {(p as Product & { published?: boolean }).published ? "publié" : "non publié"}
               </p>
             </div>
             <button onClick={() => edit(p)} className="underline">Modifier</button>
-            <button onClick={() => archive(p.id)} className="text-brun-500 underline">Archiver</button>
+            <button onClick={() => archive(p.id)} className="text-vert-500 underline">Archiver</button>
           </li>
         ))}
       </ul>

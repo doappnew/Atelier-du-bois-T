@@ -47,12 +47,12 @@ export default function Boutique() {
   }, [category, availability, sort, page, params]);
 
   const pages = Math.max(1, Math.ceil(total / 12));
-  const field = "rounded-lg border border-beige-300 bg-white px-3 py-2 text-sm";
+  const field = "rounded-lg border border-pierre-300 bg-white px-3 py-2 text-sm";
 
   return (
     <main className="mx-auto max-w-5xl px-4 pt-4">
       <h1 className="font-titre text-2xl">La boutique</h1>
-      <p className="mt-1 text-sm text-brun-500">Achetez directement, payez en Pi. Pour une réalisation sur mesure, passez par l'accueil et demandez un devis.</p>
+      <p className="mt-1 text-sm text-vert-500">Achetez directement, payez en Pi. Pour une réalisation sur mesure, passez par l'accueil et demandez un devis.</p>
 
       <form
         className="mt-3 flex gap-2"
@@ -67,7 +67,7 @@ export default function Boutique() {
           placeholder="Rechercher un meuble"
           className={`${field} flex-1`}
         />
-        <button className="rounded-lg bg-brun-700 px-4 text-sm text-creme">Chercher</button>
+        <button className="rounded-lg bg-vert-700 px-4 text-sm text-ivoire">Chercher</button>
       </form>
 
       <div className="mt-3 grid grid-cols-3 gap-2">
@@ -95,9 +95,9 @@ export default function Boutique() {
       </div>
 
       {error && <p className="mt-6 text-sm text-red-700">{error}</p>}
-      {loading && <p className="mt-6 text-sm text-brun-500">Chargement…</p>}
+      {loading && <p className="mt-6 text-sm text-vert-500">Chargement…</p>}
       {!loading && !error && items.length === 0 && (
-        <p className="mt-6 text-sm text-brun-500">Aucun meuble n'est encore en vente directe. Les prix arrivent bientôt.</p>
+        <p className="mt-6 text-sm text-vert-500">Aucun meuble n'est encore en vente directe. Les prix arrivent bientôt.</p>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

@@ -19,8 +19,8 @@ export default function Produit() {
       .catch((e: Error) => setError(e.message));
   }, [slug]);
 
-  if (error) return <p className="p-6 text-brun-500">Ce meuble est introuvable.</p>;
-  if (!product) return <p className="p-6 text-brun-500">Chargement…</p>;
+  if (error) return <p className="p-6 text-vert-500">Ce meuble est introuvable.</p>;
+  if (!product) return <p className="p-6 text-vert-500">Chargement…</p>;
 
   const orderable = hasPrice(product) && product.availability !== "OUT_OF_STOCK";
   const details: [string, string | null][] = [
@@ -32,10 +32,10 @@ export default function Produit() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 pt-4">
-      <Link to="/boutique" className="text-sm text-brun-500">
+      <Link to="/boutique" className="text-sm text-vert-500">
         ← Retour à la boutique
       </Link>
-      <div className="mt-3 aspect-[4/3] overflow-hidden rounded-xl bg-beige-100">
+      <div className="mt-3 aspect-[4/3] overflow-hidden rounded-xl bg-pierre-100">
         {product.images[current] && (
           <img src={product.images[current].url} alt={product.name} className="h-full w-full object-cover" />
         )}
@@ -46,7 +46,7 @@ export default function Produit() {
             <button
               key={im.id}
               onClick={() => setCurrent(i)}
-              className={`h-16 w-16 overflow-hidden rounded-lg border-2 ${i === current ? "border-brun-700" : "border-transparent"}`}
+              className={`h-16 w-16 overflow-hidden rounded-lg border-2 ${i === current ? "border-vert-700" : "border-transparent"}`}
             >
               <img src={im.url} alt="" className="h-full w-full object-cover" />
             </button>
@@ -54,18 +54,18 @@ export default function Produit() {
         </div>
       )}
 
-      <p className="mt-4 text-xs text-brun-500">{product.category.name}</p>
+      <p className="mt-4 text-xs text-vert-500">{product.category.name}</p>
       <h1 className="font-titre text-2xl">{product.name}</h1>
-      <p className="mt-1 font-titre text-2xl text-brun-700">{priceLabel(product)}</p>
+      <p className="mt-1 font-titre text-2xl text-vert-700">{priceLabel(product)}</p>
       <p className="mt-1 text-sm text-piVert">{availabilityLabel[product.availability]}</p>
       <p className="mt-4 text-sm leading-relaxed">{product.description}</p>
 
-      <dl className="mt-4 divide-y divide-beige-300 rounded-xl border border-beige-300 bg-white text-sm">
+      <dl className="mt-4 divide-y divide-pierre-300 rounded-xl border border-pierre-300 bg-white text-sm">
         {details.map(
           ([k, v]) =>
             v && (
               <div key={k} className="flex justify-between px-4 py-2">
-                <dt className="text-brun-500">{k}</dt>
+                <dt className="text-vert-500">{k}</dt>
                 <dd>{v}</dd>
               </div>
             ),
@@ -74,7 +74,7 @@ export default function Produit() {
 
       {orderable && (
         <div className="mt-5 flex items-center gap-3">
-          <div className="flex items-center rounded-lg border border-beige-300 bg-white">
+          <div className="flex items-center rounded-lg border border-pierre-300 bg-white">
             <button className="px-3 py-2" onClick={() => setQty((q) => Math.max(1, q - 1))}>
               −
             </button>
@@ -88,7 +88,7 @@ export default function Produit() {
               add(product, qty);
               setAdded(true);
             }}
-            className="flex-1 rounded-lg bg-brun-700 px-4 py-3 text-creme hover:bg-brun-900"
+            className="flex-1 rounded-lg bg-vert-700 px-4 py-3 text-ivoire hover:bg-vert-900"
           >
             Ajouter au panier
           </button>
@@ -103,7 +103,7 @@ export default function Produit() {
         </button>
       )}
       {!hasPrice(product) && (
-        <p className="mt-5 rounded-xl bg-beige-100 p-4 text-sm text-brun-700">
+        <p className="mt-5 rounded-xl bg-pierre-100 p-4 text-sm text-vert-700">
           Ce meuble n'est pas encore en vente directe. Pour une réalisation, demandez un devis depuis l'accueil.
         </p>
       )}
