@@ -67,6 +67,7 @@ model User {
   adminUser     AdminUser?
   notifications Notification[]
   payments      Payment[]
+  testnetPayout TestnetPayout?
 
   @@map("users")
 }
@@ -320,4 +321,24 @@ model PiTransaction {
   @@index([paymentId])
   @@index([piPaymentId])
   @@map("pi_transactions")
+}
+
+enum PayoutStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+// Test de réception Testnet : un seul envoi de test par compte (la clé primaire l'impose).
+model TestnetPayout {
+  userId      String       @id
+  amount      Decimal      @db.Decimal(20, 7)
+  piPaymentId String?
+  txid        String?
+  status      PayoutStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("testnet_payouts")
 }

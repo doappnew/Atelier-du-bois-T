@@ -82,3 +82,25 @@ export const cancelPayment = (id: string) =>
     method: "POST",
     headers: keyHeaders(),
   });
+
+// ---------- Paiement application -> utilisateur (A2U) ----------
+export interface PiA2uPayment {
+  identifier: string;
+  network?: string; // "Pi Network" ou "Pi Testnet"
+  from_address?: string;
+  to_address?: string;
+  recipient?: string;
+}
+
+// Création d'un paiement A2U. La forme exacte du corps n'est pas précisée dans la documentation consultée :
+// on essaie d'abord les champs à plat, puis, seulement si Pi répond 400 (rien n'a été créé), la forme { payment: {...} }.
+export async function createA2uPayment(p: { amount: number; memo: string; metadata: Record<string, unknown>; uid: string }) {
+  const send = (body: object) =>
+    piFetch<PiA2uPayment>("/payments", { method: "POST", headers: keyHeaders(), body: JSON.stringify(body) });
+  try {
+    return await send(p);
+  } catch (e) {
+    if (e instanceof PiApiError && e.status === 400) return send({ payment: p });
+    throw e;
+  }
+}

@@ -15,6 +15,7 @@ import { devRouter } from "./dev.js";
 import { notificationsRouter } from "./notifications.js";
 import { paymentsRouter } from "./payments.js";
 import { documentsRouter } from "./documents.js";
+import { maybeNotifyTestnet, testnetAdminRouter, testnetRouter } from "./testnet.js";
 import { ordersAdminRouter, ordersClientRouter } from "./orders.js";
 import { requireUser } from "./auth.js";
 
@@ -68,6 +69,7 @@ app.post("/api/auth/pi", async (req, res, next) => {
     if (admins.includes(piUser.username.toLowerCase())) {
       await prisma.adminUser.upsert({ where: { userId: user.id }, update: {}, create: { userId: user.id } });
     }
+    await maybeNotifyTestnet(user.id);
     res.json({ token: signSession(user.id), user: { id: user.id, username: user.username } });
   } catch (e) {
     next(e);
@@ -148,11 +150,13 @@ app.use("/api", devRouter);
 app.use("/api", notificationsRouter);
 app.use("/api", paymentsRouter);
 app.use("/api", documentsRouter);
+app.use("/api", testnetRouter);
 app.use("/api", ordersClientRouter);
 app.use("/api", quotes.publicRouter);
 app.use("/api", quotes.clientRouter);
 app.use("/api/admin", quotes.adminRouter);
 app.use("/api/admin", ordersAdminRouter);
+app.use("/api/admin", testnetAdminRouter);
 app.use("/api/admin", admin.adminRouter);
 
 // Profil : le droit d'administration est lu en base, jamais déduit du compte Pi.

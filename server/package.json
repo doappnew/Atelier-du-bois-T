@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",
+    "@stellar/stellar-sdk": "^17.4.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.7",
