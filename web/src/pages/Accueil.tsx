@@ -36,7 +36,7 @@ export default function Accueil() {
 
   return (
     <main className="mx-auto max-w-5xl px-4">
-      <section className="relative mt-4 overflow-hidden rounded-2xl bg-brun-700 px-6 py-14 text-creme">
+      <section className="relative mt-3 h-44 overflow-hidden rounded-2xl bg-brun-700 text-creme">
         {slides.map((url, i) => (
           <img
             key={url}
@@ -45,50 +45,48 @@ export default function Accueil() {
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-brun-900/85 via-brun-900/55 to-brun-900/20" />
-        <div className="relative">
-        <h1 className="font-titre text-3xl leading-tight">Le bois prend vie</h1>
-        <p className="mt-2 max-w-md text-beige-100">
-          Des meubles durables, élégants et authentiques, façonnés par notre menuiserie. Choisissez une réalisation et
-          demandez votre devis.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a href="#prestations" className="rounded-lg bg-beige-100 px-5 py-3 font-medium text-brun-900">
-            Voir nos prestations
-          </a>
-          <Link to="/boutique" className="rounded-lg border border-beige-300 px-5 py-3 text-creme">
-            Acheter en boutique
-          </Link>
-        </div>
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/65 to-transparent px-4 pb-3 pt-10">
+          <h1 className="font-titre text-xl leading-tight drop-shadow">Le bois prend vie</h1>
+          <div className="flex gap-2 text-xs">
+            <a href="#prestations" className="rounded-lg bg-beige-100 px-3 py-2 font-medium text-brun-900">
+              Prestations
+            </a>
+            <Link to="/boutique" className="rounded-lg border border-beige-100 px-3 py-2">
+              Boutique
+            </Link>
+          </div>
         </div>
       </section>
 
       <section id="prestations" className="mt-8">
         <h2 className="font-titre text-xl">Nos prestations sur devis</h2>
         <p className="mt-1 text-sm text-brun-500">
-          Touchez une réalisation pour demander un devis{fee ? ` (frais de devis : ${fee} π)` : ""}.
+          Choisissez une réalisation et demandez un devis{fee ? ` (frais de devis : ${fee} π)` : ""}.
         </p>
         {services.length === 0 ? (
           <p className="mt-3 text-sm text-brun-500">Nos réalisations arrivent bientôt.</p>
         ) : (
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-3 space-y-4">
             {services.map((p) => (
-              <Link
-                key={p.id}
-                to={`/devis/nouveau?produit=${p.slug}`}
-                className="block overflow-hidden rounded-xl border border-beige-300 bg-white shadow-sm transition hover:shadow-md"
-              >
-                <div className="aspect-square bg-beige-100">
+              <article key={p.id} className="overflow-hidden rounded-xl border border-beige-300 bg-white shadow-sm">
+                <div className="aspect-[16/10] bg-beige-100">
                   {p.images[0] && (
                     <img src={p.images[0].url} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
                   )}
                 </div>
-                <div className="p-3">
-                  <p className="text-xs text-brun-500">{p.category.name}</p>
-                  <h3 className="mt-0.5 line-clamp-2 text-sm font-medium">{p.name}</h3>
-                  <p className="mt-2 text-sm font-medium text-brun-700">Demander un devis →</p>
+                <div className="flex items-center justify-between gap-3 p-3">
+                  <div>
+                    <p className="text-xs text-brun-500">{p.category.name}</p>
+                    <h3 className="text-sm font-medium">{p.name}</h3>
+                  </div>
+                  <Link
+                    to={`/devis/nouveau?produit=${p.slug}`}
+                    className="shrink-0 rounded-lg bg-brun-700 px-4 py-2 text-sm text-creme"
+                  >
+                    Demander un devis
+                  </Link>
                 </div>
-              </Link>
+              </article>
             ))}
           </div>
         )}

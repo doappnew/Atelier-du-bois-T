@@ -28,8 +28,6 @@ export default function Bell() {
     return () => clearInterval(t);
   }, [load, token]);
 
-  if (!token) return null;
-
   async function openNotif(n: Notif) {
     if (!token) return;
     if (!n.readAt) await apiAuth(`/api/notifications/${n.id}/read`, token, { method: "POST" }).catch(() => {});
@@ -63,13 +61,16 @@ export default function Bell() {
         <div className="absolute right-0 z-20 mt-2 max-h-96 w-72 overflow-auto rounded-xl border border-beige-300 bg-white shadow-lg">
           <div className="flex items-center justify-between border-b border-beige-300 px-3 py-2 text-sm">
             <span className="font-medium">Notifications</span>
-            {unread > 0 && (
+            {token && unread > 0 && (
               <button onClick={readAll} className="text-brun-500 underline">
                 Tout marquer comme lu
               </button>
             )}
           </div>
-          {items.length === 0 && <p className="p-4 text-sm text-brun-500">Aucune notification.</p>}
+          {!token && (
+            <p className="p-4 text-sm text-brun-500">Connectez-vous avec Pi (onglet Profil) pour recevoir vos notifications.</p>
+          )}
+          {token && items.length === 0 && <p className="p-4 text-sm text-brun-500">Aucune notification.</p>}
           {items.map((n) => (
             <button
               key={n.id}
