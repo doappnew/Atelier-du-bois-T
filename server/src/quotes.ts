@@ -39,6 +39,19 @@ const publicQuote = {
   quoteSentAt: true,
   scheduledFor: true,
   createdAt: true,
+  quoteNumber: true,
+  quoteLines: true,
+  quoteDelayDays: true,
+  quoteValidUntil: true,
+  quoteWood: true,
+  quoteFinish: true,
+  quoteDimensions: true,
+  quoteWarranty: true,
+  quoteNotes: true,
+  deliveryMode: true,
+  deliveryCity: true,
+  deliveryAddress: true,
+  payments: { where: { status: "COMPLETED" as const }, select: { id: true, kind: true, amount: true, completedAt: true } },
   product: { select: { name: true, slug: true } },
 } as const;
 
@@ -140,27 +153,79 @@ adminRouter.get(
     res.json(
       await prisma.quoteRequest.findMany({
         where: status ? { status } : { status: { not: "AWAITING_FEE" } },
-        select: { ...publicQuote, adminNote: true, imageUrl: true, user: { select: { username: true } } },
+        select: {
+          ...publicQuote,
+          adminNote: true,
+          imageUrl: true,
+          deliveryName: true,
+          deliveryPhone: true,
+          deliveryNote: true,
+          deliveryLat: true,
+          deliveryLng: true,
+          user: { select: { username: true } },
+        },
         orderBy: { createdAt: "desc" },
       }),
     );
   }),
 );
 
-// Le prestataire établit le devis : montant et détail. Seulement après paiement des frais.
+// Le prestataire établit un devis professionnel : lignes détaillées, délai, validité, garantie.
+// Le total est calculé ICI à partir des lignes ; le navigateur n'envoie jamais le total.
+const lineSchema = z.object({
+  designation: z.string().trim().min(2).max(200),
+  detail: z.string().trim().max(300).optional(),
+  quantity: z.number().positive().max(1000),
+  unitPricePi: z.number().min(0).max(1_000_000),
+});
+const sendSchema = z.object({
+  lines: z.array(lineSchema).min(1).max(30),
+  woodType: z.string().trim().max(100).optional(),
+  finish: z.string().trim().max(150).optional(),
+  dimensions: z.string().trim().max(200).optional(),
+  delayDays: z.number().int().min(1).max(365),
+  validityDays: z.number().int().min(1).max(90).default(15),
+  warranty: z.string().trim().max(300).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+export const DEFAULT_WARRANTY = "Garantie de 12 mois sur la fabrication (hors usure normale et mauvais usage).";
+
 adminRouter.post(
   "/quotes/:id/send",
   wrap(async (req, res) => {
-    const body = z
-      .object({ amountPi: z.coerce.number().positive().max(1_000_000), details: z.string().trim().min(5).max(4000) })
-      .parse(req.body);
+    const body = sendSchema.parse(req.body);
+    const round = (n: number) => Math.round(n * 1e7) / 1e7;
+    const total = round(body.lines.reduce((sum, l) => sum + round(l.quantity * l.unitPricePi), 0));
+    if (total <= 0) return res.status(400).json({ error: "Le total du devis doit être supérieur à 0." });
+    const seq = await prisma.$queryRaw<{ n: bigint }[]>`select nextval('quote_number_seq') as n`;
+    const quoteNumber = `DEV-${new Date().getFullYear()}-${String(seq[0].n).padStart(4, "0")}`;
+    const validUntil = new Date(Date.now() + body.validityDays * 86_400_000);
+    const summary = body.lines.map((l) => `${l.designation} : ${l.quantity} x ${l.unitPricePi} π`).join("\n");
     const r = await prisma.quoteRequest.updateMany({
       where: { id: req.params.id, status: "SUBMITTED" },
-      data: { status: "QUOTE_SENT", quoteAmountPi: body.amountPi, quoteDetails: body.details, quoteSentAt: new Date() },
+      data: {
+        status: "QUOTE_SENT",
+        quoteAmountPi: total,
+        quoteDetails: summary,
+        quoteSentAt: new Date(),
+        quoteNumber,
+        quoteLines: body.lines,
+        quoteDelayDays: body.delayDays,
+        quoteValidUntil: validUntil,
+        quoteWood: body.woodType ?? null,
+        quoteFinish: body.finish ?? null,
+        quoteDimensions: body.dimensions ?? null,
+        quoteWarranty: body.warranty || DEFAULT_WARRANTY,
+        quoteNotes: body.notes ?? null,
+      },
     });
     if (r.count === 0) return res.status(409).json({ error: "Cette demande n'attend pas de devis." });
-    await notifyQuoteOwner(req.params.id, "Votre devis est prêt", `Montant : ${body.amountPi} π. Ouvrez Mes devis pour payer ou refuser.`);
-    res.json({ ok: true });
+    await notifyQuoteOwner(
+      req.params.id,
+      "Votre devis est prêt",
+      `Devis ${quoteNumber} : ${total} π, valable ${body.validityDays} jours. Ouvrez Mes devis pour payer ou refuser.`,
+    );
+    res.json({ ok: true, quoteNumber, totalPi: total });
   }),
 );
 

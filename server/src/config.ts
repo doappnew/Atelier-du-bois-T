@@ -11,6 +11,8 @@ const schema = z.object({
   // Accès développeur temporaire : vide = désactivé (valeur par défaut).
   DEV_ACCESS_CODE: z.string().default(""),
   // En-têtes de sécurité stricts (CSP) : actifs seulement si STRICT_HEADERS=1. Par défaut : désactivés.
+  // Texte du réseau affiché sur les reçus (Pi Testnet jusqu'au passage en Mainnet).
+  PI_NETWORK_LABEL: z.string().default("Pi Testnet"),
   STRICT_HEADERS: z.string().default(""),
   // Plafond d'un paiement pendant la phase de test, en Pi.
   PI_MAX_PAYMENT: z.coerce.number().positive().default(10),

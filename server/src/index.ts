@@ -14,6 +14,8 @@ import * as admin from "./admin.js";
 import { devRouter } from "./dev.js";
 import { notificationsRouter } from "./notifications.js";
 import { paymentsRouter } from "./payments.js";
+import { documentsRouter } from "./documents.js";
+import { ordersAdminRouter, ordersClientRouter } from "./orders.js";
 import { requireUser } from "./auth.js";
 
 const app = express();
@@ -145,9 +147,12 @@ app.use("/api", admin.mediaPublicRouter);
 app.use("/api", devRouter);
 app.use("/api", notificationsRouter);
 app.use("/api", paymentsRouter);
+app.use("/api", documentsRouter);
+app.use("/api", ordersClientRouter);
 app.use("/api", quotes.publicRouter);
 app.use("/api", quotes.clientRouter);
 app.use("/api/admin", quotes.adminRouter);
+app.use("/api/admin", ordersAdminRouter);
 app.use("/api/admin", admin.adminRouter);
 
 // Profil : le droit d'administration est lu en base, jamais déduit du compte Pi.

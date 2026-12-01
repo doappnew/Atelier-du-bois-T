@@ -1,12 +1,12 @@
 // Paiement Pi côté navigateur. Le montant vient du serveur (/prepare) ; ici on ne fait que relayer
 // les identifiants de paiement entre le SDK Pi et notre serveur.
-import { apiAuth } from "./api";
+import { apiAuth, type Delivery } from "./api";
 import { initPi, piErrorMessage, requestPaymentsScope, takePendingIncomplete } from "./pi";
 
 export type PayTarget =
-  | { kind: "ORDER"; items: { productId: string; quantity: number }[] }
+  | { kind: "ORDER"; items: { productId: string; quantity: number }[]; delivery: Delivery }
   | { kind: "QUOTE_FEE"; quoteId: string }
-  | { kind: "QUOTE_SERVICE"; quoteId: string };
+  | { kind: "QUOTE_SERVICE"; quoteId: string; delivery: Delivery };
 
 interface Prepared {
   paymentId: string;
@@ -27,7 +27,8 @@ export async function resolveIncomplete(token: string) {
 }
 
 // Lance un paiement. Résout quand le serveur a confirmé ; rejette avec un message lisible sinon.
-export async function payWithPi(token: string, target: PayTarget): Promise<void> {
+// Renvoie l'identifiant du paiement (pour télécharger le reçu).
+export async function payWithPi(token: string, target: PayTarget): Promise<string> {
   if (!window.Pi) throw new Error("Ouvrez l'application dans Pi Browser.");
   initPi();
   await requestPaymentsScope(); // droit « payments » demandé seulement ici
@@ -41,7 +42,7 @@ export async function payWithPi(token: string, target: PayTarget): Promise<void>
   const post = (path: string, body: object) =>
     apiAuth(`/api/payments/${path}`, token, { method: "POST", body: JSON.stringify(body) });
 
-  return new Promise<void>((resolve, reject) => {
+  return new Promise<string>((resolve, reject) => {
     try {
       window.Pi!.createPayment(
         { amount: prep.amount, memo: prep.memo, metadata: prep.metadata },
@@ -51,7 +52,7 @@ export async function payWithPi(token: string, target: PayTarget): Promise<void>
           },
           onReadyForServerCompletion: (piPaymentId, txid) => {
             post("complete", { piPaymentId, txid })
-              .then(() => resolve())
+              .then(() => resolve(prep.paymentId))
               .catch((e) => reject(new Error(piErrorMessage(e, "Confirmation impossible."))));
           },
           onCancel: (piPaymentId) => {

@@ -65,8 +65,36 @@ export type QuoteStatus =
   | "COMPLETED"
   | "CANCELLED";
 
+export interface QuoteLine {
+  designation: string;
+  detail?: string;
+  quantity: number;
+  unitPricePi: number;
+}
+export interface Delivery {
+  mode: "DELIVERY" | "PICKUP";
+  fullName: string;
+  phone: string;
+  city: string;
+  address: string;
+  note: string;
+  lat?: number;
+  lng?: number;
+}
 export interface Quote {
   id: string;
+  quoteNumber: string | null;
+  quoteLines: QuoteLine[] | null;
+  quoteDelayDays: number | null;
+  quoteValidUntil: string | null;
+  quoteWood: string | null;
+  quoteFinish: string | null;
+  quoteDimensions: string | null;
+  quoteWarranty: string | null;
+  quoteNotes: string | null;
+  deliveryCity: string | null;
+  deliveryAddress: string | null;
+  payments: { id: string; kind: "QUOTE_FEE" | "QUOTE_SERVICE"; amount: string; completedAt: string | null }[];
   customerName: string;
   furnitureType: string;
   description: string;
@@ -115,3 +143,43 @@ export async function uploadImage(token: string, blob: Blob): Promise<string> {
   if (!res.ok) throw new Error((body as { error?: string }).error ?? "Envoi de la photo impossible");
   return (body as { url: string }).url;
 }
+
+// Télécharge un PDF : le serveur crée d'abord un lien signé valable 5 minutes.
+export async function openDocument(token: string, kind: "quote" | "receipt", id: string) {
+  const { url } = await apiAuth<{ url: string }>("/api/documents/link", token, {
+    method: "POST",
+    body: JSON.stringify({ kind, id }),
+  });
+  const a = document.createElement("a");
+  a.href = `${API_URL}${url}`;
+  a.download = "";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+export interface OrderItem {
+  name: string;
+  quantity: number;
+  unitPrice: string;
+}
+export interface MyOrder {
+  id: string;
+  status: string;
+  totalPi: string;
+  paidAt: string | null;
+  deliveryMode: "DELIVERY" | "PICKUP";
+  deliveryCity: string | null;
+  deliveryAddress: string | null;
+  items: OrderItem[];
+  payments: { id: string }[];
+}
+export const orderStatusLabel: Record<string, string> = {
+  PAID: "Payée",
+  IN_PRODUCTION: "En préparation",
+  READY: "Prête",
+  SHIPPED: "En livraison",
+  DELIVERED: "Livrée",
+  CANCELLED: "Annulée",
+};

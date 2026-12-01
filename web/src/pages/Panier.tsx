@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { formatPi, priceLabel } from "../lib/api";
+import DeliveryForm, { deliveryError, deliveryPayload, emptyDelivery, saveDelivery } from "../components/DeliveryForm";
+import { formatPi, openDocument, priceLabel, type Delivery } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useCart } from "../lib/cart";
 import { payWithPi } from "../lib/pay";
@@ -11,10 +12,14 @@ export default function Panier() {
   const { token, login } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [paid, setPaid] = useState(false);
+  const [paid, setPaid] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<Delivery>(emptyDelivery);
 
   async function pay() {
     setError("");
+    const problem = deliveryError(delivery);
+    if (problem) return setError(problem);
+    saveDelivery(delivery);
     setBusy(true);
     try {
       let t = token;
@@ -23,12 +28,13 @@ export default function Panier() {
         t = localStorage.getItem("atelier-du-bois-session");
       }
       if (!t) throw new Error("Connexion requise.");
-      await payWithPi(t, {
+      const paymentId = await payWithPi(t, {
         kind: "ORDER",
         items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+        delivery: deliveryPayload(delivery) as Delivery,
       });
       clear();
-      setPaid(true);
+      setPaid(paymentId);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Le paiement a échoué.");
     } finally {
@@ -36,16 +42,27 @@ export default function Panier() {
     }
   }
 
-  if (paid)
+  if (paid) {
+    const receipt = () => {
+      if (token) openDocument(token, "receipt", paid).catch((e: Error) => setError(e.message));
+    };
     return (
       <main className="mx-auto max-w-3xl px-4 pt-6">
         <h1 className="font-titre text-2xl">Paiement confirmé</h1>
         <p className="mt-3 text-vert-700">Merci ! Votre paiement Pi est bien reçu. Le menuisier prépare votre commande.</p>
+        <button onClick={receipt} className="mt-4 block w-full rounded-lg border border-vert-700 px-5 py-3 text-vert-700">
+          Télécharger le reçu (PDF)
+        </button>
+        {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+        <Link to="/mes-commandes" className="mt-3 block text-center text-sm underline">
+          Voir mes commandes
+        </Link>
         <Link to="/boutique" className="mt-4 inline-block rounded-lg bg-vert-700 px-5 py-3 text-ivoire">
           Retour à la boutique
         </Link>
       </main>
     );
+  }
 
   if (lines.length === 0)
     return (
@@ -93,10 +110,12 @@ export default function Panier() {
           <span>{formatPi(totalPi)} π</span>
         </div>
         <p className="mt-1 text-xs text-vert-500">
-          Le montant définitif est recalculé par le serveur avant le paiement. Les frais de livraison seront ajoutés
-          à l'étape suivante.
+          Le montant définitif est recalculé par le serveur avant le paiement. Les éventuels frais de livraison sont
+          convenus avec l'atelier.
         </p>
       </div>
+
+      <DeliveryForm value={delivery} onChange={setDelivery} />
 
       <Link to="/boutique" className="mt-4 block text-center text-sm text-vert-500">
         Continuer les achats

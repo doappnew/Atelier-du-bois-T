@@ -4,6 +4,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { z } from "zod";
 import { requireUser } from "./auth.js";
 import { config } from "./config.js";
+import { deliveryColumns, deliverySchema } from "./delivery.js";
 import { prisma } from "./db.js";
 import { notify, notifyAdmins } from "./notifications.js";
 import { approvePayment, cancelPayment, completePayment, getPayment, PiApiError, type PiPayment } from "./pi.js";
@@ -66,9 +67,10 @@ const prepareSchema = z.discriminatedUnion("kind", [
       .array(z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(20) }))
       .min(1)
       .max(50),
+    delivery: deliverySchema,
   }),
   z.object({ kind: z.literal("QUOTE_FEE"), quoteId: z.string().uuid() }),
-  z.object({ kind: z.literal("QUOTE_SERVICE"), quoteId: z.string().uuid() }),
+  z.object({ kind: z.literal("QUOTE_SERVICE"), quoteId: z.string().uuid(), delivery: deliverySchema }),
 ]);
 
 function checkCap(amount: Prisma.Decimal) {
@@ -121,7 +123,14 @@ paymentsRouter.post(
           order: { cartKey, status: "PENDING_PAYMENT" },
         },
       });
-      if (existing && existing.amount.equals(total)) return res.json(prepared(existing, "Atelier du Bois : commande"));
+      if (existing && existing.amount.equals(total)) {
+        // Même panier : on met seulement à jour l'adresse de livraison de la commande.
+        await prisma.order.updateMany({
+          where: { id: existing.orderId as string },
+          data: { deliveryMode: body.delivery.mode, ...deliveryColumns(body.delivery) },
+        });
+        return res.json(prepared(existing, "Atelier du Bois : commande"));
+      }
 
       const payment = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         const order = await tx.order.create({
@@ -129,6 +138,8 @@ paymentsRouter.post(
             userId,
             totalPi: total,
             cartKey,
+            deliveryMode: body.delivery.mode,
+            ...deliveryColumns(body.delivery),
             items: {
               create: products.map((p: { id: string; name: string; pricePi: Prisma.Decimal | null }) => ({
                 productId: p.id,
@@ -157,7 +168,15 @@ paymentsRouter.post(
       if (quote.status !== "QUOTE_SENT" || !quote.quoteAmountPi) {
         throw new HttpError(409, "Ce devis ne peut pas être payé.");
       }
+      if (quote.quoteValidUntil && quote.quoteValidUntil.getTime() < Date.now()) {
+        throw new HttpError(409, "Ce devis a expiré. Demandez un nouveau devis au menuisier.");
+      }
       amount = new Prisma.Decimal(quote.quoteAmountPi);
+      // L'adresse de livraison est enregistrée avec le devis avant le paiement.
+      await prisma.quoteRequest.updateMany({
+        where: { id: quote.id, userId, status: "QUOTE_SENT" },
+        data: { deliveryMode: body.delivery.mode, ...deliveryColumns(body.delivery) },
+      });
     }
     checkCap(amount);
     const existing = await prisma.payment.findFirst({
@@ -354,6 +373,9 @@ paymentsRouter.post(
 // Les erreurs métier sortent avec leur message en français ; les autres vont au gestionnaire central.
 export function paymentsErrorHandler(err: unknown, _req: Request, res: Response, next: NextFunction) {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+  if (err instanceof z.ZodError) {
+    return res.status(400).json({ error: "Informations invalides : vérifiez notamment l'adresse de livraison." });
+  }
   next(err);
 }
 

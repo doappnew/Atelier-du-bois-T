@@ -164,6 +164,13 @@ model Order {
   totalPi      Decimal      @db.Decimal(18, 7)
   paidAt       DateTime?
   cartKey      String?
+  deliveryName    String?
+  deliveryPhone   String?
+  deliveryCity    String?
+  deliveryAddress String?
+  deliveryNote    String?
+  deliveryLat     Float?
+  deliveryLng     Float?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
@@ -235,6 +242,23 @@ model QuoteRequest {
   quoteSentAt   DateTime?
   scheduledFor  DateTime?
   adminNote     String?
+  deliveryMode    DeliveryMode?
+  deliveryName    String?
+  deliveryPhone   String?
+  deliveryCity    String?
+  deliveryAddress String?
+  deliveryNote    String?
+  deliveryLat     Float?
+  deliveryLng     Float?
+  quoteNumber     String?   @unique
+  quoteLines      Json?
+  quoteDelayDays  Int?
+  quoteValidUntil DateTime?
+  quoteWood       String?
+  quoteFinish     String?
+  quoteDimensions String?
+  quoteWarranty   String?
+  quoteNotes      String?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 

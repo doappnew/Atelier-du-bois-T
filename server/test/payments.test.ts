@@ -56,11 +56,13 @@ function piObject(over: Record<string, unknown> = {}, status: Record<string, boo
   } as unknown as pi.PiPayment;
 }
 
-async function prepareOrder(userId = "u1") {
+const DELIVERY = { mode: "DELIVERY", fullName: "Alice Test", phone: "0100000000", city: "Cotonou", address: "Quartier Haie Vive, rue 12" };
+
+async function prepareOrder(userId = "u1", delivery: object | null = DELIVERY) {
   return request(app)
     .post("/api/payments/prepare")
     .set(auth(userId))
-    .send({ kind: "ORDER", amount: 9999, items: [{ productId: P1, quantity: 2 }, { productId: P2, quantity: 1 }] });
+    .send({ kind: "ORDER", amount: 9999, delivery, items: [{ productId: P1, quantity: 2 }, { productId: P2, quantity: 1 }] });
 }
 
 beforeEach(() => {
@@ -100,6 +102,19 @@ describe("prepare", () => {
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("Montant maximal autorisé pendant la phase de test : 10 Pi.");
     expect(state.t.payments).toHaveLength(0);
+  });
+
+  it("exige une adresse de livraison", async () => {
+    expect((await prepareOrder("u1", null)).status).toBe(400);
+    expect((await prepareOrder("u1", { mode: "DELIVERY", fullName: "Alice", phone: "0100000000" })).status).toBe(400);
+    expect(state.t.orders).toHaveLength(0);
+  });
+
+  it("enregistre l'adresse sur la commande, ou seulement le contact pour un retrait", async () => {
+    await prepareOrder();
+    expect(state.t.orders[0].deliveryCity).toBe("Cotonou");
+    const r = await prepareOrder("u1", { mode: "PICKUP", fullName: "Alice", phone: "0100000000" });
+    expect(r.status).toBe(200);
   });
 
   it("refuse un produit archivé", async () => {
@@ -199,5 +214,44 @@ describe("incomplete", () => {
     const r = await request(app).post("/api/payments/incomplete").set(auth()).send({ piPaymentId: "pi-pay-1" });
     expect(r.body.state).toBe("cancelled");
     expect(state.t.payments[0].status).toBe("CANCELLED");
+  });
+});
+
+describe("paiement d'un devis", () => {
+  const quote = (over: Record<string, unknown> = {}) => ({
+    id: "33333333-3333-4333-8333-333333333333",
+    userId: "u1",
+    status: "QUOTE_SENT",
+    feePi: new Decimal("0.1"),
+    quoteAmountPi: new Decimal("3"),
+    quoteValidUntil: new Date(Date.now() + 86_400_000),
+    ...over,
+  });
+  const body = { kind: "QUOTE_SERVICE", quoteId: "33333333-3333-4333-8333-333333333333", delivery: DELIVERY };
+
+  it("enregistre l'adresse puis prépare le paiement du montant du devis", async () => {
+    state.t.quotes.push(quote());
+    const r = await request(app).post("/api/payments/prepare").set(auth()).send(body);
+    expect(r.status).toBe(200);
+    expect(r.body.amount).toBe(3);
+    expect(state.t.quotes[0].deliveryCity).toBe("Cotonou");
+  });
+
+  it("refuse un devis expiré", async () => {
+    state.t.quotes.push(quote({ quoteValidUntil: new Date(Date.now() - 1000) }));
+    const r = await request(app).post("/api/payments/prepare").set(auth()).send(body);
+    expect(r.status).toBe(409);
+  });
+
+  it("refuse sans adresse", async () => {
+    state.t.quotes.push(quote());
+    const r = await request(app).post("/api/payments/prepare").set(auth()).send({ ...body, delivery: undefined });
+    expect(r.status).toBe(400);
+  });
+
+  it("refuse le devis d'un autre client", async () => {
+    state.t.quotes.push(quote({ userId: "u2" }));
+    const r = await request(app).post("/api/payments/prepare").set(auth()).send(body);
+    expect(r.status).toBe(404);
   });
 });

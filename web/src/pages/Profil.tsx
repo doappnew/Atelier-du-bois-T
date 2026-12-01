@@ -50,6 +50,9 @@ export default function Profil() {
           <Link to="/mes-devis" className={`${btn} border border-pierre-300 bg-white`}>
             Mes devis
           </Link>
+          <Link to="/mes-commandes" className={`${btn} border border-pierre-300 bg-white`}>
+            Mes commandes
+          </Link>
           <button onClick={logout} className={`${btn} border border-pierre-300`}>
             Se déconnecter
           </button>

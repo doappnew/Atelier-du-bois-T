@@ -14,6 +14,7 @@ export default function AdminGuard() {
           ["/admin", "Tableau de bord"],
           ["/admin/produits", "Produits"],
           ["/admin/devis", "Devis"],
+          ["/admin/commandes", "Commandes"],
           ["/admin/reglages", "Réglages"],
         ].map(([to, label]) => (
           <Link key={to} to={to} className="rounded-full border border-pierre-300 bg-white px-3 py-1">
