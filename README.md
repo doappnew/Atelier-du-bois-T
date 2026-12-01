@@ -44,3 +44,10 @@ La connexion n'existe que dans **Pi Browser** (le SDK Pi n'est pas disponible da
 4. **Sandbox** : `VITE_PI_SANDBOX` ne doit valoir `true` que si vous testez avec le mode Sandbox ; sinon laissez vide.
 5. **Droit de paiement** : la connexion ne demande que `username`. Le droit `payments` est demandé juste avant de payer ; s'il est refusé, le message « Les paiements Pi ne sont pas activés pour votre compte ou ont été refusés. » s'affiche.
 6. **Serveur endormi** (offre gratuite Render) : la première requête peut prendre environ 50 secondes.
+
+## Avant le lancement public (à ne pas oublier)
+
+- **Accès développeur** : `server/src/dev.ts` et la variable `DEV_ACCESS_CODE` sont réservés au développement. Il est désactivé tant que `DEV_ACCESS_CODE` est vide. Avant l'ouverture au public : vider `DEV_ACCESS_CODE` dans Render, puis supprimer le fichier `server/src/dev.ts`, son branchement dans `server/src/index.ts` et le bouton correspondant dans la page Profil.
+- **Paiements** : remplacer les prix de test, régler `PI_MAX_PAYMENT`, vérifier le point d'annulation Pi (non documenté dans les pages consultées) et passer `VITE_PI_NETWORK` au Mainnet.
+- **Pages légales** : `/confidentialite` et `/conditions` sont des modèles à faire relire.
+- **Tests** : `npm test` lance les tests des routes de paiement (propriétaire, montant, idempotence, plafond de test).
